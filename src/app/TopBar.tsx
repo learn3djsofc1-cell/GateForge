@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Menu } from 'lucide-react';
+import { Menu, Wallet } from 'lucide-react';
 import logoSrc from '../assets/logo.png';
 import Badge from './components/Badge';
 
@@ -27,8 +27,8 @@ export default function TopBar({ onMenuToggle }: TopBarProps) {
         <Badge label="Tempo" variant="active" dot />
         <Badge label="Solana" variant="verified" dot />
         <div className="hidden sm:flex items-center gap-1.5 rounded-lg bg-gray-50 border border-gray-200 px-2.5 py-1.5">
-          <div className="h-2 w-2 rounded-full bg-emerald-500" />
-          <span className="text-[11px] text-gray-500 font-medium">Connected</span>
+          <Wallet className="h-3.5 w-3.5 text-gray-400" />
+          <span className="text-[11px] text-gray-500 font-medium">No wallet connected</span>
         </div>
       </div>
     </header>
