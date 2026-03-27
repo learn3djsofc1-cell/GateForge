@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bot,
@@ -7,15 +8,34 @@ import {
   Clock,
   Zap,
   Plus,
+  Loader2,
 } from 'lucide-react';
 import StatCard from '../components/StatCard';
 import Card from '../components/Card';
 import Button from '../components/Button';
 import Badge from '../components/Badge';
 import EmptyState from '../components/EmptyState';
+import { getDashboard, getNetworkStatus, type DashboardData, type NetworkStatus } from '../../lib/api';
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [network, setNetwork] = useState<NetworkStatus | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([
+      getDashboard().catch(() => null),
+      getNetworkStatus().catch(() => null),
+    ]).then(([dashData, netData]) => {
+      if (dashData) setData(dashData);
+      if (netData) setNetwork(netData);
+      setLoading(false);
+    });
+  }, []);
+
+  const stats = data?.stats;
+  const recentTx = data?.recent_transactions || [];
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -27,30 +47,30 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           label="Total Agents"
-          value="0"
+          value={loading ? '...' : String(stats?.total_agents ?? 0)}
           icon={<Bot className="h-5 w-5" />}
-          trend="No agents registered"
+          trend={stats?.total_agents ? `${stats.total_agents} registered` : 'No agents registered'}
           accentColor="#FF5550"
         />
         <StatCard
           label="Active Budgets"
-          value="0"
+          value={loading ? '...' : String(stats?.active_budgets ?? 0)}
           icon={<Wallet className="h-5 w-5" />}
-          trend="No budgets created"
+          trend={stats?.active_budgets ? `${stats.active_budgets} configured` : 'No budgets created'}
           accentColor="#3b82f6"
         />
         <StatCard
           label="Total Spent"
-          value="$0.00"
+          value={loading ? '...' : `$${(stats?.total_spent ?? 0).toFixed(2)}`}
           icon={<ArrowLeftRight className="h-5 w-5" />}
-          trend="No transactions yet"
+          trend={stats?.total_spent ? 'Across all agents' : 'No transactions yet'}
           accentColor="#10b981"
         />
         <StatCard
           label="Transactions"
-          value="0"
+          value={loading ? '...' : String(stats?.total_transactions ?? 0)}
           icon={<Clock className="h-5 w-5" />}
-          trend="No activity recorded"
+          trend={stats?.total_transactions ? 'Total recorded' : 'No activity recorded'}
           accentColor="#f59e0b"
         />
       </div>
@@ -107,11 +127,38 @@ export default function Dashboard() {
               View All
             </Button>
           </div>
-          <EmptyState
-            icon={<Clock className="h-6 w-6" />}
-            title="No recent activity"
-            description="Transaction history will appear here once your agents start making payments."
-          />
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="h-5 w-5 text-gray-400 animate-spin" />
+            </div>
+          ) : recentTx.length === 0 ? (
+            <EmptyState
+              icon={<Clock className="h-6 w-6" />}
+              title="No recent activity"
+              description="Transaction history will appear here once your agents start making payments."
+            />
+          ) : (
+            <div className="space-y-2">
+              {recentTx.map((tx) => (
+                <div key={tx.id} className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-sm font-medium text-gray-900 truncate">{tx.agent_name}</span>
+                      <span className="text-xs text-gray-400">{new Date(tx.created_at).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Badge label={tx.chain} variant={tx.chain === 'tempo' ? 'active' : 'verified'} />
+                    <span className="text-sm font-semibold text-gray-900">${Number(tx.amount).toFixed(2)}</span>
+                    <Badge
+                      label={tx.status}
+                      variant={tx.status === 'completed' ? 'active' : tx.status === 'failed' ? 'error' : 'warning'}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </Card>
 
         <Card>
@@ -120,22 +167,28 @@ export default function Dashboard() {
               <Zap className="h-4 w-4 text-gray-400" />
               <h3 className="text-sm font-medium text-gray-900">Network Status</h3>
             </div>
-            <Badge label="Operational" variant="active" dot />
+            {network && (
+              <Badge
+                label={network.tempo && network.solana ? 'Operational' : 'Degraded'}
+                variant={network.tempo && network.solana ? 'active' : 'warning'}
+                dot
+              />
+            )}
           </div>
           <div className="space-y-2.5">
             <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <div className="h-2 w-2 rounded-full bg-emerald-500" />
+                <div className={`h-2 w-2 rounded-full ${network?.tempo !== false ? 'bg-emerald-500' : 'bg-red-500'}`} />
                 <span className="text-sm text-gray-600">Tempo Network</span>
               </div>
-              <Badge label="Connected" variant="active" />
+              <Badge label={network?.tempo !== false ? 'Connected' : 'Down'} variant={network?.tempo !== false ? 'active' : 'error'} />
             </div>
             <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <div className="h-2 w-2 rounded-full bg-emerald-500" />
+                <div className={`h-2 w-2 rounded-full ${network?.solana !== false ? 'bg-emerald-500' : 'bg-red-500'}`} />
                 <span className="text-sm text-gray-600">Solana Network</span>
               </div>
-              <Badge label="Connected" variant="active" />
+              <Badge label={network?.solana !== false ? 'Connected' : 'Down'} variant={network?.solana !== false ? 'active' : 'error'} />
             </div>
             <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
               <div className="flex items-center gap-2.5">

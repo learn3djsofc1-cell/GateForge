@@ -1,20 +1,73 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Bot,
   Plus,
   Search,
   X,
+  Trash2,
+  Loader2,
 } from 'lucide-react';
 import Card from '../components/Card';
 import Button from '../components/Button';
 import Input from '../components/Input';
+import Badge from '../components/Badge';
 import EmptyState from '../components/EmptyState';
+import { getAgents, createAgent, deleteAgent, type Agent } from '../../lib/api';
 
 export default function Agents() {
   const [showModal, setShowModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [agentName, setAgentName] = useState('');
+  const [agentDescription, setAgentDescription] = useState('');
   const [agentChain, setAgentChain] = useState('tempo');
+  const [agents, setAgents] = useState<Agent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const loadAgents = useCallback(async () => {
+    try {
+      const data = await getAgents();
+      setAgents(data);
+    } catch (err: any) {
+      console.error('Failed to load agents:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { loadAgents(); }, [loadAgents]);
+
+  const handleCreate = async () => {
+    if (!agentName.trim()) { setError('Agent name is required'); return; }
+    setSaving(true);
+    setError('');
+    try {
+      await createAgent({ name: agentName.trim(), description: agentDescription.trim() || undefined, chain: agentChain });
+      setShowModal(false);
+      setAgentName('');
+      setAgentDescription('');
+      setAgentChain('tempo');
+      await loadAgents();
+    } catch (err: any) {
+      setError(err.message || 'Failed to create agent');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    try {
+      await deleteAgent(id);
+      await loadAgents();
+    } catch (err: any) {
+      console.error('Failed to delete agent:', err);
+    }
+  };
+
+  const filtered = agents.filter(a =>
+    a.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -54,20 +107,65 @@ export default function Agents() {
                 <th className="hidden sm:table-cell px-6 py-3.5 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider">Budget</th>
                 <th className="hidden md:table-cell px-6 py-3.5 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider">Spent</th>
                 <th className="px-4 sm:px-6 py-3.5 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th className="px-4 sm:px-6 py-3.5 text-right text-[11px] font-medium text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td colSpan={5} className="p-0">
-                  <EmptyState
-                    icon={<Bot className="h-7 w-7" />}
-                    title="No agents registered"
-                    description="Add your first AI agent to start managing spending guardrails and budgets."
-                    actionLabel="Add Agent"
-                    onAction={() => setShowModal(true)}
-                  />
-                </td>
-              </tr>
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center">
+                    <Loader2 className="h-5 w-5 text-gray-400 animate-spin mx-auto" />
+                  </td>
+                </tr>
+              ) : filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="p-0">
+                    <EmptyState
+                      icon={<Bot className="h-7 w-7" />}
+                      title={searchQuery ? 'No matching agents' : 'No agents registered'}
+                      description={searchQuery ? 'Try a different search term.' : 'Add your first AI agent to start managing spending guardrails and budgets.'}
+                      actionLabel={searchQuery ? undefined : 'Add Agent'}
+                      onAction={searchQuery ? undefined : () => setShowModal(true)}
+                    />
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((agent) => (
+                  <tr key={agent.id} className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50/50 transition-colors">
+                    <td className="px-4 sm:px-6 py-4">
+                      <div className="flex flex-col">
+                        <span className="text-sm font-medium text-gray-900">{agent.name}</span>
+                        {agent.description && <span className="text-xs text-gray-400 mt-0.5 truncate max-w-[200px]">{agent.description}</span>}
+                      </div>
+                    </td>
+                    <td className="px-4 sm:px-6 py-4">
+                      <Badge label={agent.chain === 'tempo' ? 'Tempo' : 'Solana'} variant={agent.chain === 'tempo' ? 'active' : 'verified'} />
+                    </td>
+                    <td className="hidden sm:table-cell px-6 py-4">
+                      <span className="text-sm text-gray-600">{agent.budget_name || 'None'}</span>
+                      {agent.budget_amount > 0 && <span className="text-xs text-gray-400 ml-1">(${Number(agent.budget_amount).toFixed(2)})</span>}
+                    </td>
+                    <td className="hidden md:table-cell px-6 py-4">
+                      <span className="text-sm font-medium text-gray-900">${Number(agent.total_spent).toFixed(2)}</span>
+                    </td>
+                    <td className="px-4 sm:px-6 py-4">
+                      <Badge
+                        label={agent.status}
+                        variant={agent.status === 'active' ? 'active' : agent.status === 'paused' ? 'warning' : 'inactive'}
+                        dot
+                      />
+                    </td>
+                    <td className="px-4 sm:px-6 py-4 text-right">
+                      <button
+                        onClick={() => handleDelete(agent.id)}
+                        className="rounded-lg p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
@@ -85,6 +183,9 @@ export default function Agents() {
                 </button>
               </div>
               <div className="px-6 py-5 space-y-4">
+                {error && (
+                  <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-600">{error}</div>
+                )}
                 <Input
                   label="Agent Name"
                   placeholder="e.g. Trading Bot Alpha"
@@ -110,20 +211,18 @@ export default function Agents() {
                   </div>
                 </div>
                 <Input
-                  label="Agent ID (optional)"
-                  placeholder="Auto-generated if left empty"
-                />
-                <Input
                   label="Description (optional)"
                   placeholder="What does this agent do?"
+                  value={agentDescription}
+                  onChange={(e) => setAgentDescription(e.target.value)}
                 />
               </div>
               <div className="flex gap-3 px-6 py-4 border-t border-gray-200">
                 <Button variant="secondary" className="flex-1" onClick={() => setShowModal(false)}>
                   Cancel
                 </Button>
-                <Button variant="primary" className="flex-1" disabled>
-                  Add Agent
+                <Button variant="primary" className="flex-1" onClick={handleCreate} disabled={saving || !agentName.trim()}>
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Add Agent'}
                 </Button>
               </div>
             </div>

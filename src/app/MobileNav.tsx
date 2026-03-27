@@ -4,6 +4,7 @@ import {
   Bot,
   ArrowLeftRight,
   Wallet,
+  KeyRound,
   Settings,
   X,
 } from 'lucide-react';
@@ -15,6 +16,7 @@ const navItems = [
   { to: '/app/agents', icon: Bot, label: 'Agents' },
   { to: '/app/transactions', icon: ArrowLeftRight, label: 'Transactions' },
   { to: '/app/budgets', icon: Wallet, label: 'Budgets' },
+  { to: '/app/wallets', icon: KeyRound, label: 'Wallets' },
   { to: '/app/settings', icon: Settings, label: 'Settings' },
 ];
 

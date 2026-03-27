@@ -1,28 +1,86 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Settings as SettingsIcon,
   Shield,
   Zap,
   Bell,
   Trash2,
+  Loader2,
+  Check,
 } from 'lucide-react';
 import Card from '../components/Card';
 import Toggle from '../components/Toggle';
 import Button from '../components/Button';
+import { getMe, updateSettings, clearAllData, type User } from '../../lib/api';
 
 export default function Settings() {
-  const [defaultChain, setDefaultChain] = useState<'tempo' | 'solana'>('tempo');
-  const [feeSponsorship, setFeeSponsorship] = useState(true);
-  const [autoStop, setAutoStop] = useState(true);
-  const [emailNotifications, setEmailNotifications] = useState(false);
-  const [budgetAlerts, setBudgetAlerts] = useState(true);
-  const [txNotifications, setTxNotifications] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  useEffect(() => {
+    getMe().then(u => { setUser(u); setLoading(false); }).catch(() => setLoading(false));
+  }, []);
+
+  const update = async (field: string, value: any) => {
+    if (!user) return;
+    setSaving(true);
+    setSaved(false);
+    try {
+      const updated = await updateSettings({ [field]: value });
+      setUser(prev => prev ? { ...prev, ...updated } : prev);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } catch (err: any) {
+      console.error('Failed to update:', err);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleClearData = async () => {
+    if (!confirmClear) { setConfirmClear(true); return; }
+    setClearing(true);
+    try {
+      await clearAllData();
+      const u = await getMe();
+      setUser(u);
+      setConfirmClear(false);
+    } catch (err: any) {
+      console.error('Failed to clear data:', err);
+    } finally {
+      setClearing(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="h-6 w-6 text-gray-400 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-gray-900">Settings</h1>
-        <p className="mt-1 text-sm text-gray-500">Configure your GateForge preferences</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-semibold text-gray-900">Settings</h1>
+          <p className="mt-1 text-sm text-gray-500">Configure your GateForge preferences</p>
+        </div>
+        {(saving || saved) && (
+          <div className="flex items-center gap-1.5 text-xs text-gray-400">
+            {saving ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Check className="h-3.5 w-3.5 text-emerald-500" />
+            )}
+            {saving ? 'Saving...' : 'Saved'}
+          </div>
+        )}
       </div>
 
       <div className="space-y-4 sm:space-y-6">
@@ -43,9 +101,9 @@ export default function Settings() {
                 {(['tempo', 'solana'] as const).map((chain) => (
                   <button
                     key={chain}
-                    onClick={() => setDefaultChain(chain)}
+                    onClick={() => update('default_chain', chain)}
                     className={`flex-1 rounded-xl border px-4 py-3 text-sm font-medium transition-colors ${
-                      defaultChain === chain
+                      user?.default_chain === chain
                         ? 'border-[#FF5550]/30 bg-[#FF5550]/5 text-[#FF5550]'
                         : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50'
                     }`}
@@ -70,15 +128,15 @@ export default function Settings() {
           </div>
           <div className="space-y-5">
             <Toggle
-              checked={autoStop}
-              onChange={setAutoStop}
+              checked={user?.auto_stop ?? true}
+              onChange={(v) => update('auto_stop', v)}
               label="Auto-Stop Enforcement"
               description="Automatically reject transactions when an agent's budget is exhausted"
             />
             <div className="border-t border-gray-200" />
             <Toggle
-              checked={feeSponsorship}
-              onChange={setFeeSponsorship}
+              checked={user?.fee_sponsorship ?? true}
+              onChange={(v) => update('fee_sponsorship', v)}
               label="Fee Sponsorship (Co-Signing)"
               description="GateForge co-signs transactions as fee payer, covering blockchain gas costs"
             />
@@ -115,22 +173,22 @@ export default function Settings() {
           </div>
           <div className="space-y-5">
             <Toggle
-              checked={budgetAlerts}
-              onChange={setBudgetAlerts}
+              checked={user?.budget_alerts ?? true}
+              onChange={(v) => update('budget_alerts', v)}
               label="Budget Threshold Alerts"
               description="Get notified when an agent reaches 80% or 100% of its budget"
             />
             <div className="border-t border-gray-200" />
             <Toggle
-              checked={txNotifications}
-              onChange={setTxNotifications}
+              checked={user?.tx_notifications ?? true}
+              onChange={(v) => update('tx_notifications', v)}
               label="Transaction Notifications"
               description="Receive alerts for each agent transaction"
             />
             <div className="border-t border-gray-200" />
             <Toggle
-              checked={emailNotifications}
-              onChange={setEmailNotifications}
+              checked={user?.email_notifications ?? false}
+              onChange={(v) => update('email_notifications', v)}
               label="Email Notifications"
               description="Send notification summaries via email"
             />
@@ -150,8 +208,13 @@ export default function Settings() {
           <p className="text-sm text-gray-500 mb-4">
             This will permanently delete all agents, budgets, transaction history, and stored preferences. This action cannot be undone.
           </p>
-          <Button variant="danger" icon={<Trash2 className="h-4 w-4" />}>
-            Clear All Data
+          <Button
+            variant="danger"
+            icon={clearing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+            onClick={handleClearData}
+            disabled={clearing}
+          >
+            {confirmClear ? 'Click again to confirm' : 'Clear All Data'}
           </Button>
         </Card>
       </div>

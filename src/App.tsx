@@ -17,6 +17,7 @@ import Dashboard from './app/pages/Dashboard';
 import Agents from './app/pages/Agents';
 import Transactions from './app/pages/Transactions';
 import Budgets from './app/pages/Budgets';
+import Wallets from './app/pages/Wallets';
 import Settings from './app/pages/Settings';
 
 function LandingPage() {
@@ -53,6 +54,7 @@ export default function App() {
         <Route path="agents" element={<Agents />} />
         <Route path="transactions" element={<Transactions />} />
         <Route path="budgets" element={<Budgets />} />
+        <Route path="wallets" element={<Wallets />} />
         <Route path="settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Route>
