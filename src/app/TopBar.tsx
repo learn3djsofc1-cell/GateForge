@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Menu, Wallet } from 'lucide-react';
 import logoSrc from '../assets/logo.png';
-import Badge from './components/Badge';
 import ChainLogo from './components/ChainLogo';
 import { getWallets, getNetworkStatus, type WalletData, type NetworkStatus } from '../lib/api';
 
@@ -38,21 +37,13 @@ export default function TopBar({ onMenuToggle }: TopBarProps) {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3">
-        <div className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2 py-1">
-          <ChainLogo chain="tempo" size={16} />
-          <Badge
-            label="Tempo"
-            variant={network?.tempo !== false ? 'active' : 'error'}
-            dot
-          />
+        <div className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5" title="Tempo Network">
+          <ChainLogo chain="tempo" size={18} />
+          <div className={`h-2 w-2 rounded-full ${network?.tempo !== false ? 'bg-emerald-500' : 'bg-red-500'}`} />
         </div>
-        <div className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2 py-1">
-          <ChainLogo chain="solana" size={16} />
-          <Badge
-            label="Solana"
-            variant={network?.solana !== false ? 'verified' : 'error'}
-            dot
-          />
+        <div className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5" title="Solana Network">
+          <ChainLogo chain="solana" size={18} />
+          <div className={`h-2 w-2 rounded-full ${network?.solana !== false ? 'bg-emerald-500' : 'bg-red-500'}`} />
         </div>
         <button
           onClick={() => navigate('/app/wallets')}
