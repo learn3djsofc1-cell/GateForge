@@ -9,8 +9,6 @@ GateForge: Spending guardrails for autonomous AI agents built on the Machine Pay
 - **Database**: PostgreSQL (Replit built-in)
 - **Routing**: React Router DOM v7 (client-side SPA)
 - **Styling**: Tailwind CSS v4 (via @tailwindcss/vite plugin), tailwind-merge
-- **EVM Wallet**: wagmi v2 + viem (Tempo chain via MetaMask/injected/Coinbase connectors)
-- **State Management**: @tanstack/react-query (wagmi dependency)
 - **Animation**: Framer Motion (motion)
 - **Icons**: Lucide React
 - **Font**: Chakra Petch (Google Fonts)
@@ -56,7 +54,7 @@ GateForge: Spending guardrails for autonomous AI agents built on the Machine Pay
 ### Playground (`/app`)
 - `src/app/AppLayout.tsx` - Layout shell with sidebar (desktop) + bottom nav (mobile) + top bar
 - `src/app/Sidebar.tsx` - Collapsible sidebar navigation (desktop only)
-- `src/app/TopBar.tsx` - Top header bar with live chain status badges, Tempo wallet connect button (compact mode with address display/dropdown when connected)
+- `src/app/TopBar.tsx` - Top header bar with live chain status badges, wallet count indicator
 - `src/app/BottomNav.tsx` - Bottom navigation bar (mobile only)
 - `src/app/MobileNav.tsx` - Slide-out mobile navigation drawer
 - `src/app/pages/` - App pages (all wired to real backend data):
@@ -64,16 +62,14 @@ GateForge: Spending guardrails for autonomous AI agents built on the Machine Pay
   - `Agents.tsx` (`/app/agents`) - Agent CRUD with search, table with budget/spent data, delete
   - `Transactions.tsx` (`/app/transactions`) - Full audit trail with filters (chain, status, agent, date range/presets, search), CSV export
   - `Budgets.tsx` (`/app/budgets`) - Budget CRUD with linked agent dropdown, progress bars, auto-stop indicators
-  - `Wallets.tsx` (`/app/wallets`) - Solana wallet generation (keypair + bs58 private key reveal), Tempo wallet connection via wagmi (MetaMask/Coinbase/injected), chain-switch prompt, live balance display
+  - `Wallets.tsx` (`/app/wallets`) - Solana wallet generation (keypair + bs58 private key reveal), Tempo address registration, wallet list with copy/delete
   - `Settings.tsx` (`/app/settings`) - Persisted settings: default chain, auto-stop, fee sponsorship, notifications, danger zone (clear all data with confirmation)
 - `src/app/components/` - Reusable UI components (light theme):
-  - `Card.tsx`, `Button.tsx`, `Badge.tsx`, `StatCard.tsx`, `EmptyState.tsx`, `Input.tsx`, `Toggle.tsx`, `TempoWalletConnect.tsx`
+  - `Card.tsx`, `Button.tsx`, `Badge.tsx`, `StatCard.tsx`, `EmptyState.tsx`, `Input.tsx`, `Toggle.tsx`
 
 ### Shared Libraries (`src/lib/`)
 - `src/lib/api.ts` - Full typed API client (User, Wallet, Agent, Budget, Transaction, Dashboard, NetworkStatus)
 - `src/lib/session.ts` - Browser session ID management (localStorage UUID)
-- `src/lib/wagmi.ts` - Custom Tempo chain definition (chainId: 4217, RPC: rpc.tempo.xyz) + wagmi config with injected/Coinbase connectors
-- `src/lib/WagmiProvider.tsx` - WagmiProvider + QueryClientProvider wrapper
 - `src/lib/solana.ts` - Solana wallet generation (legacy, server-side now primary)
 - `src/lib/relayers.ts` - Relayer node data
 

@@ -16,7 +16,6 @@ import Button from '../components/Button';
 import Input from '../components/Input';
 import Badge from '../components/Badge';
 import EmptyState from '../components/EmptyState';
-import TempoWalletConnect from '../components/TempoWalletConnect';
 import { getWallets, createWallet, deleteWallet, type WalletData } from '../../lib/api';
 
 export default function Wallets() {
@@ -24,7 +23,9 @@ export default function Wallets() {
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showKeyModal, setShowKeyModal] = useState(false);
+  const [chain, setChain] = useState<'solana' | 'tempo'>('solana');
   const [label, setLabel] = useState('');
+  const [tempoAddress, setTempoAddress] = useState('');
   const [creating, setCreating] = useState(false);
   const [newPrivateKey, setNewPrivateKey] = useState('');
   const [newAddress, setNewAddress] = useState('');
@@ -52,31 +53,28 @@ export default function Wallets() {
     setTimeout(() => setCopied(null), 2000);
   };
 
-  const handleCreateSolana = async () => {
+  const handleCreate = async () => {
     setCreating(true);
     setError('');
     try {
-      const result = await createWallet('solana', label || undefined);
-      setNewPrivateKey(result.privateKey || '');
-      setNewAddress(result.wallet.address);
-      setShowCreateModal(false);
-      setShowKeyModal(true);
+      if (chain === 'solana') {
+        const result = await createWallet('solana', label || undefined);
+        setNewPrivateKey(result.privateKey || '');
+        setNewAddress(result.wallet.address);
+        setShowCreateModal(false);
+        setShowKeyModal(true);
+      } else {
+        if (!tempoAddress.trim()) { setError('Address is required for Tempo wallets'); setCreating(false); return; }
+        await createWallet('tempo', label || undefined, tempoAddress.trim());
+        setShowCreateModal(false);
+        await loadWallets();
+      }
       setLabel('');
+      setTempoAddress('');
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to create wallet');
     } finally {
       setCreating(false);
-    }
-  };
-
-  const handleTempoConnected = async (address: string) => {
-    const existing = wallets.find(w => w.chain === 'tempo' && w.address.toLowerCase() === address.toLowerCase());
-    if (existing) return;
-    try {
-      await createWallet('tempo', 'Tempo Wallet', address);
-      await loadWallets();
-    } catch (err: unknown) {
-      console.error('Failed to register tempo wallet:', err);
     }
   };
 
@@ -99,9 +97,6 @@ export default function Wallets() {
     }
   };
 
-  const solanaWallets = wallets.filter(w => w.chain === 'solana');
-  const tempoWallets = wallets.filter(w => w.chain === 'tempo');
-
   return (
     <div className="space-y-6 sm:space-y-8">
       <div className="flex items-center justify-between">
@@ -114,108 +109,63 @@ export default function Wallets() {
           icon={<Plus className="h-4 w-4" />}
           onClick={() => setShowCreateModal(true)}
         >
-          <span className="hidden sm:inline">Add Solana Wallet</span>
+          <span className="hidden sm:inline">Add Wallet</span>
           <span className="sm:hidden">Add</span>
         </Button>
       </div>
 
-      <div className="space-y-6">
-        <div>
-          <h2 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
-            <div className="h-2 w-2 rounded-full bg-emerald-500" />
-            Tempo Network
-          </h2>
-          <Card>
-            <div className="space-y-4">
-              <TempoWalletConnect onConnected={handleTempoConnected} />
-              {tempoWallets.length > 0 && (
-                <div className="space-y-2 pt-2 border-t border-gray-100">
-                  <p className="text-[10px] text-gray-400 uppercase tracking-wider">Registered Addresses</p>
-                  {tempoWallets.map((w) => (
-                    <div key={w.id} className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-xs font-medium text-gray-600">{w.label}</span>
-                        <span className="text-xs font-mono text-gray-400 truncate max-w-[180px]">{w.address}</span>
-                        <button
-                          onClick={() => handleCopy(w.address, `addr-${w.id}`)}
-                          className="text-gray-300 hover:text-gray-500 transition-colors flex-shrink-0"
-                        >
-                          {copied === `addr-${w.id}` ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
-                        </button>
-                      </div>
+      {loading ? (
+        <Card>
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-5 w-5 text-gray-400 animate-spin" />
+          </div>
+        </Card>
+      ) : wallets.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={<Wallet className="h-7 w-7" />}
+            title="No wallets added"
+            description="Create a Solana wallet or connect a Tempo wallet to start managing agent spending on-chain."
+            actionLabel="Add Wallet"
+            onAction={() => setShowCreateModal(true)}
+          />
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          {wallets.map((w) => (
+            <Card key={w.id}>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className={`rounded-xl p-2.5 ${w.chain === 'solana' ? 'bg-blue-50 border border-blue-200' : 'bg-emerald-50 border border-emerald-200'}`}>
+                    <Wallet className={`h-5 w-5 ${w.chain === 'solana' ? 'text-blue-600' : 'text-emerald-600'}`} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-gray-900">{w.label}</span>
+                      <Badge label={w.chain === 'solana' ? 'Solana' : 'Tempo'} variant={w.chain === 'solana' ? 'verified' : 'active'} />
+                    </div>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      <span className="text-xs font-mono text-gray-400 truncate max-w-[240px]">{w.address}</span>
                       <button
-                        onClick={() => handleDelete(w.id)}
-                        className="rounded-lg p-1 text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors flex-shrink-0"
+                        onClick={() => handleCopy(w.address, `addr-${w.id}`)}
+                        className="text-gray-300 hover:text-gray-500 transition-colors"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        {copied === `addr-${w.id}` ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
                       </button>
                     </div>
-                  ))}
+                  </div>
                 </div>
-              )}
-            </div>
-          </Card>
-        </div>
-
-        <div>
-          <h2 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
-            <div className="h-2 w-2 rounded-full bg-blue-500" />
-            Solana Network
-          </h2>
-          {loading ? (
-            <Card>
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-5 w-5 text-gray-400 animate-spin" />
+                <button
+                  onClick={() => handleDelete(w.id)}
+                  className="rounded-lg p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
               </div>
             </Card>
-          ) : solanaWallets.length === 0 ? (
-            <Card>
-              <EmptyState
-                icon={<Wallet className="h-7 w-7" />}
-                title="No Solana wallets"
-                description="Generate a Solana keypair for your agents. The private key will be shown once for you to save securely."
-                actionLabel="Generate Wallet"
-                onAction={() => setShowCreateModal(true)}
-              />
-            </Card>
-          ) : (
-            <div className="space-y-3">
-              {solanaWallets.map((w) => (
-                <Card key={w.id}>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="rounded-xl p-2.5 bg-blue-50 border border-blue-200">
-                        <Wallet className="h-5 w-5 text-blue-600" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-gray-900">{w.label}</span>
-                          <Badge label="Solana" variant="verified" />
-                        </div>
-                        <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="text-xs font-mono text-gray-400 truncate max-w-[240px]">{w.address}</span>
-                          <button
-                            onClick={() => handleCopy(w.address, `addr-${w.id}`)}
-                            className="text-gray-300 hover:text-gray-500 transition-colors"
-                          >
-                            {copied === `addr-${w.id}` ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => handleDelete(w.id)}
-                      className="rounded-lg p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          )}
+          ))}
         </div>
-      </div>
+      )}
 
       {showCreateModal && (
         <>
@@ -223,7 +173,7 @@ export default function Wallets() {
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div className="w-full max-w-md bg-white rounded-2xl border border-gray-200 shadow-xl">
               <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-                <h2 className="text-lg font-semibold text-gray-900">Generate Solana Wallet</h2>
+                <h2 className="text-lg font-semibold text-gray-900">Add Wallet</h2>
                 <button onClick={() => setShowCreateModal(false)} className="rounded-lg p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
                   <X className="h-5 w-5" />
                 </button>
@@ -232,15 +182,42 @@ export default function Wallets() {
                 {error && (
                   <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-600">{error}</div>
                 )}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Chain</label>
+                  <div className="flex gap-2">
+                    {(['solana', 'tempo'] as const).map((c) => (
+                      <button
+                        key={c}
+                        onClick={() => setChain(c)}
+                        className={`flex-1 rounded-xl border px-4 py-3 text-sm font-medium transition-colors ${
+                          chain === c
+                            ? 'border-[#FF5550]/30 bg-[#FF5550]/5 text-[#FF5550]'
+                            : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50'
+                        }`}
+                      >
+                        {c === 'solana' ? 'Solana' : 'Tempo'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <Input
                   label="Label (optional)"
-                  placeholder="e.g. Agent Trading Wallet"
+                  placeholder={chain === 'solana' ? 'e.g. Agent Trading Wallet' : 'e.g. My Tempo Wallet'}
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
                 />
-                <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3">
-                  <p className="text-xs text-blue-700">A new Solana keypair will be generated. You will be shown the private key once. Save it securely for Phantom wallet import.</p>
-                </div>
+                {chain === 'solana' ? (
+                  <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3">
+                    <p className="text-xs text-blue-700">A new Solana keypair will be generated. You will be shown the private key once. Save it securely for Phantom wallet import.</p>
+                  </div>
+                ) : (
+                  <Input
+                    label="Wallet Address"
+                    placeholder="0x..."
+                    value={tempoAddress}
+                    onChange={(e) => setTempoAddress(e.target.value)}
+                  />
+                )}
               </div>
               <div className="flex gap-3 px-6 py-4 border-t border-gray-200">
                 <Button variant="secondary" className="flex-1" onClick={() => setShowCreateModal(false)}>
@@ -249,10 +226,10 @@ export default function Wallets() {
                 <Button
                   variant="primary"
                   className="flex-1"
-                  onClick={handleCreateSolana}
-                  disabled={creating}
+                  onClick={handleCreate}
+                  disabled={creating || (chain === 'tempo' && !tempoAddress.trim())}
                 >
-                  {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Generate Wallet'}
+                  {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : chain === 'solana' ? 'Generate Wallet' : 'Add Wallet'}
                 </Button>
               </div>
             </div>
