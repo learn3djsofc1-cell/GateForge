@@ -123,7 +123,7 @@ async function initDb() {
     CREATE TABLE IF NOT EXISTS budgets (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      agent_id INTEGER REFERENCES agents(id) ON DELETE SET NULL,
+      agent_id INTEGER UNIQUE REFERENCES agents(id) ON DELETE SET NULL,
       name VARCHAR(128) NOT NULL,
       amount DECIMAL(20,6) NOT NULL DEFAULT 0,
       chain VARCHAR(16) NOT NULL DEFAULT 'tempo',
@@ -147,6 +147,12 @@ async function initDb() {
       created_at TIMESTAMP DEFAULT NOW()
     )
   `);
+
+  try {
+    await pool.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS budgets_agent_id_unique ON budgets (agent_id) WHERE agent_id IS NOT NULL
+    `);
+  } catch (_e) {}
 }
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -240,6 +246,9 @@ app.post('/api/wallets', async (req, res) => {
     } else {
       const { address } = req.body;
       if (!address) return res.status(400).json({ error: 'Address required for Tempo wallet' });
+      if (!/^0x[0-9a-fA-F]{40}$/.test(address)) {
+        return res.status(400).json({ error: 'Invalid Tempo address. Must be a valid EVM address (0x + 40 hex chars).' });
+      }
       const result = await pool.query(
         'INSERT INTO wallets (user_id, chain, address, label) VALUES ($1, $2, $3, $4) RETURNING id, chain, address, label, created_at',
         [user.id, chain, address, label || 'Tempo Wallet']
