@@ -9,9 +9,9 @@ import {
 import { twMerge } from 'tailwind-merge';
 
 const navItems = [
-  { to: '/app', icon: LayoutDashboard, label: 'Home', end: true },
+  { to: '/app', icon: LayoutDashboard, label: 'Dashboard', end: true },
   { to: '/app/agents', icon: Bot, label: 'Agents' },
-  { to: '/app/transactions', icon: ArrowLeftRight, label: 'Txns' },
+  { to: '/app/transactions', icon: ArrowLeftRight, label: 'Transactions' },
   { to: '/app/budgets', icon: Wallet, label: 'Budgets' },
   { to: '/app/settings', icon: Settings, label: 'Settings' },
 ];
