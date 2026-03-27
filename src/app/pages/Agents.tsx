@@ -13,6 +13,7 @@ import Button from '../components/Button';
 import Input from '../components/Input';
 import Badge from '../components/Badge';
 import EmptyState from '../components/EmptyState';
+import ChainLogo from '../components/ChainLogo';
 import { getAgents, createAgent, updateAgent, deleteAgent, type Agent, type UpdateAgentPayload } from '../../lib/api';
 
 export default function Agents() {
@@ -175,7 +176,10 @@ export default function Agents() {
                       </div>
                     </td>
                     <td className="px-4 sm:px-6 py-4">
-                      <Badge label={agent.chain === 'tempo' ? 'Tempo' : 'Solana'} variant={agent.chain === 'tempo' ? 'active' : 'verified'} />
+                      <span className="flex items-center gap-1.5">
+                        <ChainLogo chain={agent.chain} size={16} />
+                        <Badge label={agent.chain === 'tempo' ? 'Tempo' : 'Solana'} variant={agent.chain === 'tempo' ? 'active' : 'verified'} />
+                      </span>
                     </td>
                     <td className="hidden sm:table-cell px-6 py-4">
                       <span className="text-sm text-gray-600">{agent.budget_name || 'None'}</span>
@@ -246,13 +250,16 @@ export default function Agents() {
                       <button
                         key={chain}
                         onClick={() => setAgentChain(chain)}
-                        className={`flex-1 rounded-xl border px-4 py-3 text-sm font-medium transition-colors capitalize ${
+                        className={`flex-1 rounded-xl border px-4 py-3 text-sm font-medium transition-colors ${
                           agentChain === chain
                             ? 'border-[#FF5550]/30 bg-[#FF5550]/5 text-[#FF5550]'
                             : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50'
                         }`}
                       >
-                        {chain === 'tempo' ? 'Tempo' : 'Solana'}
+                        <span className="flex items-center justify-center gap-2">
+                          <ChainLogo chain={chain} size={16} />
+                          {chain === 'tempo' ? 'Tempo' : 'Solana'}
+                        </span>
                       </button>
                     ))}
                   </div>

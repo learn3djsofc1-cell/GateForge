@@ -19,6 +19,7 @@ import Button from '../components/Button';
 import Input from '../components/Input';
 import Badge from '../components/Badge';
 import EmptyState from '../components/EmptyState';
+import ChainLogo from '../components/ChainLogo';
 import { getWallets, createWallet, deleteWallet, type WalletData } from '../../lib/api';
 
 function formatDate(dateStr: string): string {
@@ -185,12 +186,12 @@ export default function Wallets() {
             <Card key={w.id} className="group">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0 flex-1">
-                  <div className={`shrink-0 rounded-xl p-2.5 ${
+                  <div className={`shrink-0 rounded-xl p-2.5 flex items-center justify-center ${
                     w.chain === 'solana'
                       ? 'bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200/60'
                       : 'bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/60'
                   }`}>
-                    <Wallet className={`h-5 w-5 ${w.chain === 'solana' ? 'text-blue-600' : 'text-emerald-600'}`} />
+                    <ChainLogo chain={w.chain} size={22} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -269,8 +270,8 @@ export default function Wallets() {
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className={`rounded-lg p-1.5 ${chain === 'solana' ? 'bg-blue-100' : 'bg-gray-100'}`}>
-                          <Wallet className={`h-4 w-4 ${chain === 'solana' ? 'text-blue-600' : 'text-gray-400'}`} />
+                        <div className={`rounded-lg p-1.5 flex items-center justify-center ${chain === 'solana' ? 'bg-blue-100' : 'bg-gray-100'}`}>
+                          <ChainLogo chain="solana" size={18} />
                         </div>
                         <div>
                           <p className={`text-sm font-semibold ${chain === 'solana' ? 'text-blue-900' : 'text-gray-700'}`}>Solana</p>
@@ -292,8 +293,8 @@ export default function Wallets() {
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className={`rounded-lg p-1.5 ${chain === 'tempo' ? 'bg-emerald-100' : 'bg-gray-100'}`}>
-                          <Wallet className={`h-4 w-4 ${chain === 'tempo' ? 'text-emerald-600' : 'text-gray-400'}`} />
+                        <div className={`rounded-lg p-1.5 flex items-center justify-center ${chain === 'tempo' ? 'bg-emerald-100' : 'bg-gray-100'}`}>
+                          <ChainLogo chain="tempo" size={18} />
                         </div>
                         <div>
                           <p className={`text-sm font-semibold ${chain === 'tempo' ? 'text-emerald-900' : 'text-gray-700'}`}>Tempo</p>

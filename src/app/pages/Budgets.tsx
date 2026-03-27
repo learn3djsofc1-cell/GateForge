@@ -14,6 +14,7 @@ import Input from '../components/Input';
 import Toggle from '../components/Toggle';
 import Badge from '../components/Badge';
 import EmptyState from '../components/EmptyState';
+import ChainLogo from '../components/ChainLogo';
 import { getBudgets, createBudget, updateBudget, deleteBudget, getAgents, type Budget, type Agent, type UpdateBudgetPayload } from '../../lib/api';
 
 export default function Budgets() {
@@ -181,7 +182,10 @@ export default function Budgets() {
                   <div>
                     <h3 className="text-sm font-semibold text-gray-900">{budget.name}</h3>
                     <div className="flex items-center gap-2 mt-1">
-                      <Badge label={budget.chain === 'tempo' ? 'Tempo' : 'Solana'} variant={budget.chain === 'tempo' ? 'active' : 'verified'} />
+                      <span className="flex items-center gap-1.5">
+                        <ChainLogo chain={budget.chain} size={16} />
+                        <Badge label={budget.chain === 'tempo' ? 'Tempo' : 'Solana'} variant={budget.chain === 'tempo' ? 'active' : 'verified'} />
+                      </span>
                       {budget.agent_name && <span className="text-xs text-gray-400">{budget.agent_name}</span>}
                     </div>
                   </div>
@@ -263,7 +267,10 @@ export default function Budgets() {
                             : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50'
                         }`}
                       >
-                        {chain === 'tempo' ? 'Tempo' : 'Solana'}
+                        <span className="flex items-center justify-center gap-2">
+                          <ChainLogo chain={chain} size={16} />
+                          {chain === 'tempo' ? 'Tempo' : 'Solana'}
+                        </span>
                       </button>
                     ))}
                   </div>

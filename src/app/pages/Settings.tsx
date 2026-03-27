@@ -11,6 +11,7 @@ import {
 import Card from '../components/Card';
 import Toggle from '../components/Toggle';
 import Button from '../components/Button';
+import ChainLogo from '../components/ChainLogo';
 import { getMe, updateSettings, clearAllData, type User } from '../../lib/api';
 
 export default function Settings() {
@@ -108,7 +109,10 @@ export default function Settings() {
                         : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50'
                     }`}
                   >
-                    {chain === 'tempo' ? 'Tempo' : 'Solana'}
+                    <span className="flex items-center justify-center gap-2">
+                      <ChainLogo chain={chain} size={16} />
+                      {chain === 'tempo' ? 'Tempo' : 'Solana'}
+                    </span>
                   </button>
                 ))}
               </div>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Menu, Wallet } from 'lucide-react';
 import logoSrc from '../assets/logo.png';
 import Badge from './components/Badge';
+import ChainLogo from './components/ChainLogo';
 import { getWallets, getNetworkStatus, type WalletData, type NetworkStatus } from '../lib/api';
 
 interface TopBarProps {
@@ -37,16 +38,22 @@ export default function TopBar({ onMenuToggle }: TopBarProps) {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3">
-        <Badge
-          label="Tempo"
-          variant={network?.tempo !== false ? 'active' : 'error'}
-          dot
-        />
-        <Badge
-          label="Solana"
-          variant={network?.solana !== false ? 'verified' : 'error'}
-          dot
-        />
+        <div className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2 py-1">
+          <ChainLogo chain="tempo" size={16} />
+          <Badge
+            label="Tempo"
+            variant={network?.tempo !== false ? 'active' : 'error'}
+            dot
+          />
+        </div>
+        <div className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2 py-1">
+          <ChainLogo chain="solana" size={16} />
+          <Badge
+            label="Solana"
+            variant={network?.solana !== false ? 'verified' : 'error'}
+            dot
+          />
+        </div>
         <button
           onClick={() => navigate('/app/wallets')}
           className="hidden sm:flex items-center gap-1.5 rounded-lg bg-gray-50 border border-gray-200 px-2.5 py-1.5 hover:bg-gray-100 transition-colors"

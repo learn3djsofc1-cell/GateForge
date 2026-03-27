@@ -15,6 +15,7 @@ import Card from '../components/Card';
 import Button from '../components/Button';
 import Badge from '../components/Badge';
 import EmptyState from '../components/EmptyState';
+import ChainLogo from '../components/ChainLogo';
 import { getDashboard, getNetworkStatus, type DashboardData, type NetworkStatus } from '../../lib/api';
 
 export default function Dashboard() {
@@ -148,7 +149,10 @@ export default function Dashboard() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <Badge label={tx.chain} variant={tx.chain === 'tempo' ? 'active' : 'verified'} />
+                    <span className="flex items-center gap-1.5">
+                      <ChainLogo chain={tx.chain} size={16} />
+                      <Badge label={tx.chain} variant={tx.chain === 'tempo' ? 'active' : 'verified'} />
+                    </span>
                     <span className="text-sm font-semibold text-gray-900">${Number(tx.amount).toFixed(2)}</span>
                     <Badge
                       label={tx.status}
@@ -178,14 +182,14 @@ export default function Dashboard() {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <div className={`h-2 w-2 rounded-full ${network?.tempo !== false ? 'bg-emerald-500' : 'bg-red-500'}`} />
+                <ChainLogo chain="tempo" size={18} />
                 <span className="text-sm text-gray-600">Tempo Network</span>
               </div>
               <Badge label={network?.tempo !== false ? 'Connected' : 'Down'} variant={network?.tempo !== false ? 'active' : 'error'} />
             </div>
             <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <div className={`h-2 w-2 rounded-full ${network?.solana !== false ? 'bg-emerald-500' : 'bg-red-500'}`} />
+                <ChainLogo chain="solana" size={18} />
                 <span className="text-sm text-gray-600">Solana Network</span>
               </div>
               <Badge label={network?.solana !== false ? 'Connected' : 'Down'} variant={network?.solana !== false ? 'active' : 'error'} />

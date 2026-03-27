@@ -13,6 +13,7 @@ import Button from '../components/Button';
 import Input from '../components/Input';
 import Badge from '../components/Badge';
 import EmptyState from '../components/EmptyState';
+import ChainLogo from '../components/ChainLogo';
 import { getTransactions, getAgents, type Transaction, type Agent } from '../../lib/api';
 
 type FilterChain = 'all' | 'tempo' | 'solana';
@@ -180,7 +181,10 @@ export default function Transactions() {
                         : 'border-gray-200 text-gray-500 hover:bg-gray-50'
                     }`}
                   >
-                    {c === 'all' ? 'All Chains' : c}
+                    <span className="flex items-center gap-1.5">
+                      {c !== 'all' && <ChainLogo chain={c} size={14} />}
+                      {c === 'all' ? 'All Chains' : c === 'tempo' ? 'Tempo' : 'Solana'}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -299,7 +303,10 @@ export default function Transactions() {
                       <span className="text-sm font-semibold text-gray-900">${Number(tx.amount).toFixed(2)}</span>
                     </td>
                     <td className="hidden md:table-cell px-6 py-4">
-                      <Badge label={tx.chain === 'tempo' ? 'Tempo' : 'Solana'} variant={tx.chain === 'tempo' ? 'active' : 'verified'} />
+                      <span className="flex items-center gap-1.5">
+                        <ChainLogo chain={tx.chain} size={16} />
+                        <Badge label={tx.chain === 'tempo' ? 'Tempo' : 'Solana'} variant={tx.chain === 'tempo' ? 'active' : 'verified'} />
+                      </span>
                     </td>
                     <td className="hidden lg:table-cell px-6 py-4">
                       {tx.tx_hash ? (
