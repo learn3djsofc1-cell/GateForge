@@ -247,8 +247,8 @@ app.post('/api/wallets', async (req, res) => {
       const { secp256k1 } = await import('ethereum-cryptography/secp256k1');
       const { keccak256 } = await import('ethereum-cryptography/keccak');
 
-      const privateKeyBuf = crypto.randomBytes(32);
-      const privateKeyHex = '0x' + privateKeyBuf.toString('hex');
+      const privateKeyBuf = secp256k1.utils.randomPrivateKey();
+      const privateKeyHex = '0x' + Buffer.from(privateKeyBuf).toString('hex');
       const uncompressedPub = secp256k1.getPublicKey(privateKeyBuf, false);
       const pubNoPrefix = uncompressedPub.subarray(1);
       const hash = keccak256(pubNoPrefix);
