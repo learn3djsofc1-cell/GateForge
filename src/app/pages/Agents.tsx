@@ -235,7 +235,7 @@ export default function Agents() {
                 )}
                 <Input
                   label="Agent Name"
-                  placeholder="e.g. Trading Bot Alpha"
+                  placeholder="e.g. GPT Spending Agent"
                   value={agentName}
                   onChange={(e) => setAgentName(e.target.value)}
                 />

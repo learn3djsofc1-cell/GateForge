@@ -21,7 +21,7 @@ GateForge: Spending guardrails for autonomous AI agents built on the Machine Pay
 ### Server (`server/`)
 - `server/index.ts` - Express server with Vite middleware (dev) or static serving (prod)
   - **Auth**: `GET /api/me` - Get/create user, `PATCH /api/settings` - Update user settings
-  - **Wallets**: `POST /api/wallets` (Solana keypair gen or Tempo address), `GET /api/wallets`, `DELETE /api/wallets/:id`
+  - **Wallets**: `POST /api/wallets` (Solana Ed25519 keypair gen or Tempo secp256k1+Keccak-256 EVM keypair gen), `GET /api/wallets`, `DELETE /api/wallets/:id`
   - **Agents**: `POST /api/agents`, `GET /api/agents` (with budget/spent joins), `PATCH /api/agents/:id`, `DELETE /api/agents/:id`
   - **Budgets**: `POST /api/budgets`, `GET /api/budgets` (with agent name/spent joins), `PATCH /api/budgets/:id`, `DELETE /api/budgets/:id`
   - **Transactions**: `POST /api/transactions`, `GET /api/transactions` (with filters: chain, status, agent_id, date range, search)
@@ -62,7 +62,7 @@ GateForge: Spending guardrails for autonomous AI agents built on the Machine Pay
   - `Agents.tsx` (`/app/agents`) - Agent CRUD with search, table with budget/spent data, delete
   - `Transactions.tsx` (`/app/transactions`) - Full audit trail with filters (chain, status, agent, date range/presets, search), CSV export
   - `Budgets.tsx` (`/app/budgets`) - Budget CRUD with linked agent dropdown, progress bars, auto-stop indicators
-  - `Wallets.tsx` (`/app/wallets`) - Solana wallet generation (keypair + bs58 private key reveal), Tempo address registration, wallet list with copy/delete
+  - `Wallets.tsx` (`/app/wallets`) - Solana (Ed25519) and Tempo (secp256k1/Keccak-256 EVM) wallet keypair generation with private key reveal modal, responsive card grid, copy/delete
   - `Settings.tsx` (`/app/settings`) - Persisted settings: default chain, auto-stop, fee sponsorship, notifications, danger zone (clear all data with confirmation)
 - `src/app/components/` - Reusable UI components (light theme):
   - `Card.tsx`, `Button.tsx`, `Badge.tsx`, `StatCard.tsx`, `EmptyState.tsx`, `Input.tsx`, `Toggle.tsx`
@@ -98,7 +98,7 @@ GateForge: Spending guardrails for autonomous AI agents built on the Machine Pay
 - `user_id` INTEGER REFERENCES users(id) ON DELETE CASCADE
 - `chain` VARCHAR(16) (solana/tempo)
 - `address` VARCHAR(128)
-- `encrypted_private_key` TEXT (AES-256-CBC, Solana only)
+- `encrypted_private_key` TEXT (AES-256-CBC, both Solana and Tempo)
 - `label` VARCHAR(64)
 - `created_at` TIMESTAMP
 

@@ -114,10 +114,10 @@ export async function updateSettings(settings: Partial<User>): Promise<User> {
   return data.user;
 }
 
-export async function createWallet(chain: 'solana' | 'tempo', label?: string, address?: string): Promise<WalletCreateResponse> {
+export async function createWallet(chain: 'solana' | 'tempo', label?: string): Promise<WalletCreateResponse> {
   return request<WalletCreateResponse>(`${API_BASE}/wallets`, {
     method: 'POST',
-    body: JSON.stringify({ chain, label, address }),
+    body: JSON.stringify({ chain, label }),
   });
 }
 

@@ -244,16 +244,22 @@ app.post('/api/wallets', async (req, res) => {
       );
       res.json({ wallet: result.rows[0], privateKey });
     } else {
-      const { address } = req.body;
-      if (!address) return res.status(400).json({ error: 'Address required for Tempo wallet' });
-      if (!/^0x[0-9a-fA-F]{40}$/.test(address)) {
-        return res.status(400).json({ error: 'Invalid Tempo address. Must be a valid EVM address (0x + 40 hex chars).' });
-      }
+      const { secp256k1 } = await import('ethereum-cryptography/secp256k1');
+      const { keccak256 } = await import('ethereum-cryptography/keccak');
+
+      const privateKeyBuf = crypto.randomBytes(32);
+      const privateKeyHex = '0x' + privateKeyBuf.toString('hex');
+      const uncompressedPub = secp256k1.getPublicKey(privateKeyBuf, false);
+      const pubNoPrefix = uncompressedPub.subarray(1);
+      const hash = keccak256(pubNoPrefix);
+      const address = '0x' + Buffer.from(hash.subarray(hash.length - 20)).toString('hex');
+
+      const encryptedKey = encrypt(privateKeyHex);
       const result = await pool.query(
-        'INSERT INTO wallets (user_id, chain, address, label) VALUES ($1, $2, $3, $4) RETURNING id, chain, address, label, created_at',
-        [user.id, chain, address, label || 'Tempo Wallet']
+        'INSERT INTO wallets (user_id, chain, address, encrypted_private_key, label) VALUES ($1, $2, $3, $4, $5) RETURNING id, chain, address, label, created_at',
+        [user.id, chain, address, encryptedKey, label || 'Tempo Wallet']
       );
-      res.json({ wallet: result.rows[0] });
+      res.json({ wallet: result.rows[0], privateKey: privateKeyHex });
     }
   } catch (err: unknown) {
     console.error('Error creating wallet:', err);
