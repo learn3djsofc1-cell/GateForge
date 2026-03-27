@@ -18,8 +18,8 @@ export default function Toggle({ checked, onChange, label, description, disabled
     >
       {(label || description) && (
         <div className="flex-1 min-w-0">
-          {label && <div className="text-sm font-medium text-white/90 group-hover:text-white transition-colors">{label}</div>}
-          {description && <div className="text-xs text-white/50 mt-0.5">{description}</div>}
+          {label && <div className="text-sm font-medium text-gray-900 group-hover:text-gray-700 transition-colors">{label}</div>}
+          {description && <div className="text-xs text-gray-500 mt-0.5">{description}</div>}
         </div>
       )}
       <button
@@ -32,7 +32,7 @@ export default function Toggle({ checked, onChange, label, description, disabled
           'relative inline-flex h-6 w-11 shrink-0 rounded-full border transition-colors duration-200',
           checked
             ? 'bg-[#FF5550] border-[#FF5550]/60'
-            : 'bg-white/20 border-white/20'
+            : 'bg-gray-200 border-gray-300'
         )}
       >
         <span

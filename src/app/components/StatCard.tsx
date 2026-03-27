@@ -6,27 +6,26 @@ interface StatCardProps {
   value: string | number;
   icon: ReactNode;
   trend?: string;
-  glow?: string;
   accentColor?: string;
 }
 
-export default function StatCard({ label, value, icon, trend, glow, accentColor }: StatCardProps) {
+export default function StatCard({ label, value, icon, trend, accentColor }: StatCardProps) {
   return (
-    <Card hover glow={glow}>
+    <Card hover>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-medium text-white/50 uppercase tracking-wider">{label}</p>
-          <p className="mt-2 text-xl sm:text-3xl font-bold text-white tracking-tight truncate">{value}</p>
+          <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wider">{label}</p>
+          <p className="mt-2 text-xl sm:text-3xl font-bold text-gray-900 tracking-tight truncate">{value}</p>
           {trend && (
-            <p className="mt-1.5 text-xs text-white/45 truncate">{trend}</p>
+            <p className="mt-1.5 text-xs text-gray-400 truncate">{trend}</p>
           )}
         </div>
         <div
           className="rounded-xl p-2 sm:p-2.5 shrink-0"
           style={{
-            backgroundColor: accentColor ? `${accentColor}20` : 'rgba(255,255,255,0.06)',
-            border: `1px solid ${accentColor ? `${accentColor}40` : 'rgba(255,255,255,0.10)'}`,
-            color: accentColor || 'rgba(255,255,255,0.65)',
+            backgroundColor: accentColor ? `${accentColor}15` : '#f5f5f5',
+            border: `1px solid ${accentColor ? `${accentColor}30` : '#e5e5e5'}`,
+            color: accentColor || '#6b7280',
           }}
         >
           {icon}

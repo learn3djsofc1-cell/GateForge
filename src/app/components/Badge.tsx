@@ -10,17 +10,17 @@ interface BadgeProps {
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
-  active: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-  inactive: 'bg-white/[0.05] text-white/60 border-white/[0.12]',
-  verified: 'bg-white/[0.08] text-white/70 border-white/[0.15]',
-  warning: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-  error: 'bg-red-500/15 text-red-400 border-red-500/30',
+  active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  inactive: 'bg-gray-50 text-gray-500 border-gray-200',
+  verified: 'bg-blue-50 text-blue-700 border-blue-200',
+  warning: 'bg-amber-50 text-amber-700 border-amber-200',
+  error: 'bg-red-50 text-red-700 border-red-200',
 };
 
 const dotColors: Record<BadgeVariant, string> = {
   active: 'bg-emerald-500',
-  inactive: 'bg-white/50',
-  verified: 'bg-white/60',
+  inactive: 'bg-gray-400',
+  verified: 'bg-blue-500',
   warning: 'bg-amber-500',
   error: 'bg-red-500',
 };

@@ -2,8 +2,8 @@ import { useState } from 'react';
 import {
   Settings as SettingsIcon,
   Shield,
-  Wifi,
-  Wrench,
+  Zap,
+  Bell,
   Trash2,
 } from 'lucide-react';
 import Card from '../components/Card';
@@ -11,135 +11,144 @@ import Toggle from '../components/Toggle';
 import Button from '../components/Button';
 
 export default function Settings() {
-  const [defaultFingerprint, setDefaultFingerprint] = useState(true);
-  const [defaultIpCloaking, setDefaultIpCloaking] = useState(true);
-  const [autoRelayer, setAutoRelayer] = useState(true);
-  const [gdprMode, setGdprMode] = useState(false);
-  const [autoConnect, setAutoConnect] = useState(false);
-  const [devMode, setDevMode] = useState(false);
+  const [defaultChain, setDefaultChain] = useState<'tempo' | 'solana'>('tempo');
+  const [feeSponsorship, setFeeSponsorship] = useState(true);
+  const [autoStop, setAutoStop] = useState(true);
+  const [emailNotifications, setEmailNotifications] = useState(false);
+  const [budgetAlerts, setBudgetAlerts] = useState(true);
+  const [txNotifications, setTxNotifications] = useState(true);
 
   return (
     <div className="space-y-6 sm:space-y-8">
       <div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-white">Settings</h1>
-        <p className="mt-1 text-sm text-white/50">Configure your GateForge preferences</p>
+        <h1 className="text-xl sm:text-2xl font-semibold text-gray-900">Settings</h1>
+        <p className="mt-1 text-sm text-gray-500">Configure your GateForge preferences</p>
       </div>
 
       <div className="space-y-4 sm:space-y-6">
-        <Card glow="rgba(255, 85, 80, 0.02)">
+        <Card>
           <div className="flex items-center gap-3 mb-5">
-            <div className="rounded-lg bg-white/[0.05] border border-white/[0.10] p-2">
-              <SettingsIcon className="h-4 w-4 text-white/55" />
+            <div className="rounded-lg bg-gray-100 border border-gray-200 p-2">
+              <SettingsIcon className="h-4 w-4 text-gray-500" />
             </div>
             <div>
-              <h2 className="text-sm font-medium text-white">General</h2>
-              <p className="text-xs text-white/50">Basic application preferences</p>
+              <h2 className="text-sm font-medium text-gray-900">General</h2>
+              <p className="text-xs text-gray-500">Default network and chain preferences</p>
             </div>
           </div>
           <div className="space-y-5">
-            <Toggle
-              checked={true}
-              onChange={() => {}}
-              label="Dark Theme"
-              description="GateForge uses a dark theme optimized for focused operation"
-              disabled
-            />
-            <div className="border-t border-white/[0.06]" />
-            <Toggle
-              checked={autoConnect}
-              onChange={setAutoConnect}
-              label="Auto-connect on Launch"
-              description="Automatically connect to the relay network when opening the app"
-            />
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-3">Default Chain</label>
+              <div className="flex gap-2">
+                {(['tempo', 'solana'] as const).map((chain) => (
+                  <button
+                    key={chain}
+                    onClick={() => setDefaultChain(chain)}
+                    className={`flex-1 rounded-xl border px-4 py-3 text-sm font-medium transition-colors ${
+                      defaultChain === chain
+                        ? 'border-[#FF5550]/30 bg-[#FF5550]/5 text-[#FF5550]'
+                        : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50'
+                    }`}
+                  >
+                    {chain === 'tempo' ? 'Tempo' : 'Solana'}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </Card>
 
-        <Card glow="rgba(255, 85, 80, 0.03)">
+        <Card>
           <div className="flex items-center gap-3 mb-5">
-            <div className="rounded-lg bg-[#FF5550]/10 border border-[#FF5550]/20 p-2">
+            <div className="rounded-lg bg-[#FF5550]/10 border border-[#FF5550]/15 p-2">
               <Shield className="h-4 w-4 text-[#FF5550]" />
             </div>
             <div>
-              <h2 className="text-sm font-medium text-white">Privacy</h2>
-              <p className="text-xs text-white/50">Default privacy settings for new sessions</p>
+              <h2 className="text-sm font-medium text-gray-900">Guardrails</h2>
+              <p className="text-xs text-gray-500">Spending controls and enforcement settings</p>
             </div>
           </div>
           <div className="space-y-5">
             <Toggle
-              checked={defaultFingerprint}
-              onChange={setDefaultFingerprint}
-              label="Default Fingerprint Randomization"
-              description="Automatically enable fingerprint randomization for all new sessions"
+              checked={autoStop}
+              onChange={setAutoStop}
+              label="Auto-Stop Enforcement"
+              description="Automatically reject transactions when an agent's budget is exhausted"
             />
-            <div className="border-t border-white/[0.06]" />
+            <div className="border-t border-gray-200" />
             <Toggle
-              checked={defaultIpCloaking}
-              onChange={setDefaultIpCloaking}
-              label="Default IP Cloaking"
-              description="Automatically enable IP cloaking for all new sessions"
-            />
-            <div className="border-t border-white/[0.06]" />
-            <Toggle
-              checked={gdprMode}
-              onChange={setGdprMode}
-              label="GDPR Compliance Mode"
-              description="Enable stricter data handling to comply with GDPR regulations"
+              checked={feeSponsorship}
+              onChange={setFeeSponsorship}
+              label="Fee Sponsorship (Co-Signing)"
+              description="GateForge co-signs transactions as fee payer, covering blockchain gas costs"
             />
           </div>
         </Card>
 
-        <Card glow="rgba(59, 130, 246, 0.04)">
+        <Card>
           <div className="flex items-center gap-3 mb-5">
-            <div className="rounded-lg bg-blue-500/10 border border-blue-500/20 p-2">
-              <Wifi className="h-4 w-4 text-blue-500" />
+            <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-2">
+              <Zap className="h-4 w-4 text-emerald-600" />
             </div>
             <div>
-              <h2 className="text-sm font-medium text-white">Network</h2>
-              <p className="text-xs text-white/50">Relay network and connection settings</p>
+              <h2 className="text-sm font-medium text-gray-900">API Proxy</h2>
+              <p className="text-xs text-gray-500">Route AI model calls through GateForge</p>
             </div>
           </div>
-          <div className="space-y-5">
-            <Toggle
-              checked={autoRelayer}
-              onChange={setAutoRelayer}
-              label="Auto-select Relayer"
-              description="Automatically choose the best available relayer based on latency and trust score"
-            />
+          <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-mono text-gray-400 uppercase tracking-widest">Coming Soon</span>
+            </div>
+            <p className="text-xs text-gray-500 mt-1">Route OpenAI, Anthropic, and other AI model calls through GateForge to meter and bill them against agent budgets.</p>
           </div>
         </Card>
 
-        <Card glow="rgba(255, 85, 80, 0.02)">
+        <Card>
           <div className="flex items-center gap-3 mb-5">
-            <div className="rounded-lg bg-white/[0.05] border border-white/[0.10] p-2">
-              <Wrench className="h-4 w-4 text-white/55" />
+            <div className="rounded-lg bg-blue-50 border border-blue-200 p-2">
+              <Bell className="h-4 w-4 text-blue-600" />
             </div>
             <div>
-              <h2 className="text-sm font-medium text-white">Advanced</h2>
-              <p className="text-xs text-white/50">Developer and advanced settings</p>
+              <h2 className="text-sm font-medium text-gray-900">Notifications</h2>
+              <p className="text-xs text-gray-500">Alert preferences for agent activity</p>
             </div>
           </div>
           <div className="space-y-5">
             <Toggle
-              checked={devMode}
-              onChange={setDevMode}
-              label="Developer Mode"
-              description="Show additional debugging info and raw cryptographic outputs"
+              checked={budgetAlerts}
+              onChange={setBudgetAlerts}
+              label="Budget Threshold Alerts"
+              description="Get notified when an agent reaches 80% or 100% of its budget"
+            />
+            <div className="border-t border-gray-200" />
+            <Toggle
+              checked={txNotifications}
+              onChange={setTxNotifications}
+              label="Transaction Notifications"
+              description="Receive alerts for each agent transaction"
+            />
+            <div className="border-t border-gray-200" />
+            <Toggle
+              checked={emailNotifications}
+              onChange={setEmailNotifications}
+              label="Email Notifications"
+              description="Send notification summaries via email"
             />
           </div>
         </Card>
 
-        <Card glow="rgba(239, 68, 68, 0.04)" className="border-red-500/10">
+        <Card className="border-red-200">
           <div className="flex items-center gap-3 mb-5">
-            <div className="rounded-lg bg-red-500/10 border border-red-500/20 p-2">
+            <div className="rounded-lg bg-red-50 border border-red-200 p-2">
               <Trash2 className="h-4 w-4 text-red-500" />
             </div>
             <div>
-              <h2 className="text-sm font-medium text-red-400">Danger Zone</h2>
-              <p className="text-xs text-white/50">Irreversible actions</p>
+              <h2 className="text-sm font-medium text-red-600">Danger Zone</h2>
+              <p className="text-xs text-gray-500">Irreversible actions</p>
             </div>
           </div>
-          <p className="text-sm text-white/45 mb-4">
-            This will permanently delete your local wallet, session history, and all stored preferences. This action cannot be undone.
+          <p className="text-sm text-gray-500 mb-4">
+            This will permanently delete all agents, budgets, transaction history, and stored preferences. This action cannot be undone.
           </p>
           <Button variant="danger" icon={<Trash2 className="h-4 w-4" />}>
             Clear All Data

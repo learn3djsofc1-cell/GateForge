@@ -12,13 +12,13 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-[#FF5550] text-white hover:bg-[#FF5550]/80 shadow-[0_4px_20px_rgba(255,85,80,0.2)]',
+    'bg-[#FF5550] text-white hover:bg-[#e04a46] shadow-[0_4px_20px_rgba(255,85,80,0.15)]',
   secondary:
-    'bg-white/[0.06] text-white border border-white/[0.12] hover:bg-white/[0.10] hover:border-white/[0.18]',
+    'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 hover:border-gray-300',
   danger:
-    'bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500/25',
+    'bg-red-50 text-red-600 border border-red-200 hover:bg-red-100',
   ghost:
-    'bg-transparent text-white/70 hover:text-white hover:bg-white/[0.06]',
+    'bg-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-100',
 };
 
 export default function Button({
