@@ -5,6 +5,7 @@ import {
   Filter,
   Download,
   ChevronDown,
+  Calendar,
 } from 'lucide-react';
 import Card from '../components/Card';
 import Button from '../components/Button';
@@ -14,11 +15,17 @@ import EmptyState from '../components/EmptyState';
 
 type FilterChain = 'all' | 'tempo' | 'solana';
 type FilterStatus = 'all' | 'completed' | 'pending' | 'failed';
+type FilterAgent = 'all';
+type DatePreset = 'all' | 'today' | '7d' | '30d' | '90d' | 'custom';
 
 export default function Transactions() {
   const [searchQuery, setSearchQuery] = useState('');
   const [chainFilter, setChainFilter] = useState<FilterChain>('all');
   const [statusFilter, setStatusFilter] = useState<FilterStatus>('all');
+  const [agentFilter, setAgentFilter] = useState<FilterAgent>('all');
+  const [datePreset, setDatePreset] = useState<DatePreset>('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [showFilters, setShowFilters] = useState(false);
 
   return (
@@ -77,8 +84,18 @@ export default function Transactions() {
 
       {showFilters && (
         <Card className="p-4">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Agent</label>
+              <select
+                value={agentFilter}
+                onChange={(e) => setAgentFilter(e.target.value as FilterAgent)}
+                className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#FF5550]/20 focus:border-[#FF5550]/40"
+              >
+                <option value="all">All Agents</option>
+              </select>
+            </div>
+            <div>
               <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Chain</label>
               <div className="flex gap-2">
                 {(['all', 'tempo', 'solana'] as FilterChain[]).map((c) => (
@@ -96,7 +113,55 @@ export default function Transactions() {
                 ))}
               </div>
             </div>
-            <div className="flex-1">
+            <div>
+              <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Date Range</label>
+              <div className="flex gap-2 flex-wrap">
+                {([
+                  ['all', 'All Time'],
+                  ['today', 'Today'],
+                  ['7d', '7 Days'],
+                  ['30d', '30 Days'],
+                  ['90d', '90 Days'],
+                  ['custom', 'Custom'],
+                ] as [DatePreset, string][]).map(([key, label]) => (
+                  <button
+                    key={key}
+                    onClick={() => setDatePreset(key)}
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                      datePreset === key
+                        ? 'border-[#FF5550]/30 bg-[#FF5550]/5 text-[#FF5550]'
+                        : 'border-gray-200 text-gray-500 hover:bg-gray-50'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {datePreset === 'custom' && (
+                <div className="flex gap-2 mt-2">
+                  <div className="flex-1">
+                    <input
+                      type="date"
+                      value={dateFrom}
+                      onChange={(e) => setDateFrom(e.target.value)}
+                      className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#FF5550]/20 focus:border-[#FF5550]/40"
+                      placeholder="From"
+                    />
+                  </div>
+                  <span className="text-gray-400 text-xs self-center">to</span>
+                  <div className="flex-1">
+                    <input
+                      type="date"
+                      value={dateTo}
+                      onChange={(e) => setDateTo(e.target.value)}
+                      className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#FF5550]/20 focus:border-[#FF5550]/40"
+                      placeholder="To"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+            <div>
               <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Status</label>
               <div className="flex gap-2 flex-wrap">
                 {(['all', 'completed', 'pending', 'failed'] as FilterStatus[]).map((s) => (
