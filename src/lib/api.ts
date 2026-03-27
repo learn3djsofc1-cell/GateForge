@@ -143,7 +143,15 @@ export async function getAgents(): Promise<Agent[]> {
   return data.agents;
 }
 
-export async function updateAgent(id: number, params: Partial<Agent>): Promise<Agent> {
+export interface UpdateAgentPayload {
+  name?: string;
+  description?: string | null;
+  chain?: string;
+  wallet_address?: string | null;
+  status?: string;
+}
+
+export async function updateAgent(id: number, params: UpdateAgentPayload): Promise<Agent> {
   const data = await request<{ agent: Agent }>(`${API_BASE}/agents/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(params),
@@ -168,7 +176,15 @@ export async function getBudgets(): Promise<Budget[]> {
   return data.budgets;
 }
 
-export async function updateBudget(id: number, params: Partial<Budget>): Promise<Budget> {
+export interface UpdateBudgetPayload {
+  name?: string;
+  amount?: number;
+  chain?: string;
+  agent_id?: number | null;
+  auto_stop?: boolean;
+}
+
+export async function updateBudget(id: number, params: UpdateBudgetPayload): Promise<Budget> {
   const data = await request<{ budget: Budget }>(`${API_BASE}/budgets/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(params),

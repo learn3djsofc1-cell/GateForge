@@ -14,7 +14,7 @@ import Input from '../components/Input';
 import Toggle from '../components/Toggle';
 import Badge from '../components/Badge';
 import EmptyState from '../components/EmptyState';
-import { getBudgets, createBudget, updateBudget, deleteBudget, getAgents, type Budget, type Agent } from '../../lib/api';
+import { getBudgets, createBudget, updateBudget, deleteBudget, getAgents, type Budget, type Agent, type UpdateBudgetPayload } from '../../lib/api';
 
 export default function Budgets() {
   const [showModal, setShowModal] = useState(false);
@@ -78,13 +78,14 @@ export default function Budgets() {
     setError('');
     try {
       if (editingBudget) {
-        await updateBudget(editingBudget.id, {
+        const payload: UpdateBudgetPayload = {
           name: budgetName.trim(),
           amount: parseFloat(budgetAmount),
           chain: budgetChain,
           agent_id: selectedAgent ? parseInt(selectedAgent) : null,
           auto_stop: autoStop,
-        } as any);
+        };
+        await updateBudget(editingBudget.id, payload);
       } else {
         await createBudget({
           name: budgetName.trim(),

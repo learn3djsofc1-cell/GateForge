@@ -13,7 +13,7 @@ import Button from '../components/Button';
 import Input from '../components/Input';
 import Badge from '../components/Badge';
 import EmptyState from '../components/EmptyState';
-import { getAgents, createAgent, updateAgent, deleteAgent, type Agent } from '../../lib/api';
+import { getAgents, createAgent, updateAgent, deleteAgent, type Agent, type UpdateAgentPayload } from '../../lib/api';
 
 export default function Agents() {
   const [showModal, setShowModal] = useState(false);
@@ -64,11 +64,12 @@ export default function Agents() {
     setError('');
     try {
       if (editingAgent) {
-        await updateAgent(editingAgent.id, {
+        const payload: UpdateAgentPayload = {
           name: agentName.trim(),
           description: agentDescription.trim() || null,
           chain: agentChain,
-        } as any);
+        };
+        await updateAgent(editingAgent.id, payload);
       } else {
         await createAgent({ name: agentName.trim(), description: agentDescription.trim() || undefined, chain: agentChain });
       }
@@ -93,7 +94,7 @@ export default function Agents() {
 
   const handleToggleStatus = async (agent: Agent) => {
     try {
-      await updateAgent(agent.id, { status: agent.status === 'active' ? 'paused' : 'active' } as any);
+      await updateAgent(agent.id, { status: agent.status === 'active' ? 'paused' : 'active' });
       await loadAgents();
     } catch (err: any) {
       console.error('Failed to update status:', err);

@@ -16,7 +16,7 @@ const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-const ENCRYPTION_KEY = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const ENCRYPTION_KEY = process.env.SESSION_SECRET || 'gateforge-dev-encryption-key-not-for-production';
 
 function encrypt(text: string): string {
   const key = crypto.scryptSync(ENCRYPTION_KEY, 'gateforge-salt', 32);
