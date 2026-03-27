@@ -5,6 +5,7 @@ import {
   ShieldCheck,
   X,
   Trash2,
+  Pencil,
   Loader2,
 } from 'lucide-react';
 import Card from '../components/Card';
@@ -13,10 +14,11 @@ import Input from '../components/Input';
 import Toggle from '../components/Toggle';
 import Badge from '../components/Badge';
 import EmptyState from '../components/EmptyState';
-import { getBudgets, createBudget, deleteBudget, getAgents, type Budget, type Agent } from '../../lib/api';
+import { getBudgets, createBudget, updateBudget, deleteBudget, getAgents, type Budget, type Agent } from '../../lib/api';
 
 export default function Budgets() {
   const [showModal, setShowModal] = useState(false);
+  const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
   const [budgetName, setBudgetName] = useState('');
   const [budgetAmount, setBudgetAmount] = useState('');
   const [autoStop, setAutoStop] = useState(true);
@@ -47,28 +49,56 @@ export default function Budgets() {
   const remaining = totalAllocated - totalSpent;
   const hasAutoStop = budgets.some(b => b.auto_stop);
 
-  const handleCreate = async () => {
+  const openCreate = () => {
+    setEditingBudget(null);
+    setBudgetName('');
+    setBudgetAmount('');
+    setAutoStop(true);
+    setBudgetChain('tempo');
+    setSelectedAgent('');
+    setError('');
+    setShowModal(true);
+  };
+
+  const openEdit = (budget: Budget) => {
+    setEditingBudget(budget);
+    setBudgetName(budget.name);
+    setBudgetAmount(String(budget.amount));
+    setAutoStop(budget.auto_stop);
+    setBudgetChain(budget.chain);
+    setSelectedAgent(budget.agent_id ? String(budget.agent_id) : '');
+    setError('');
+    setShowModal(true);
+  };
+
+  const handleSave = async () => {
     if (!budgetName.trim()) { setError('Budget name is required'); return; }
     if (!budgetAmount || parseFloat(budgetAmount) <= 0) { setError('Valid amount is required'); return; }
     setSaving(true);
     setError('');
     try {
-      await createBudget({
-        name: budgetName.trim(),
-        amount: parseFloat(budgetAmount),
-        chain: budgetChain,
-        agent_id: selectedAgent ? parseInt(selectedAgent) : undefined,
-        auto_stop: autoStop,
-      });
+      if (editingBudget) {
+        await updateBudget(editingBudget.id, {
+          name: budgetName.trim(),
+          amount: parseFloat(budgetAmount),
+          chain: budgetChain,
+          agent_id: selectedAgent ? parseInt(selectedAgent) : null,
+          auto_stop: autoStop,
+        } as any);
+      } else {
+        await createBudget({
+          name: budgetName.trim(),
+          amount: parseFloat(budgetAmount),
+          chain: budgetChain,
+          agent_id: selectedAgent ? parseInt(selectedAgent) : undefined,
+          auto_stop: autoStop,
+        });
+      }
       setShowModal(false);
-      setBudgetName('');
-      setBudgetAmount('');
-      setAutoStop(true);
-      setBudgetChain('tempo');
-      setSelectedAgent('');
+      setEditingBudget(null);
       await loadData();
     } catch (err: any) {
-      setError(err.message || 'Failed to create budget');
+      setError(err.message || 'Failed to save budget');
     } finally {
       setSaving(false);
     }
@@ -93,7 +123,7 @@ export default function Budgets() {
         <Button
           variant="primary"
           icon={<Plus className="h-4 w-4" />}
-          onClick={() => setShowModal(true)}
+          onClick={openCreate}
         >
           <span className="hidden sm:inline">Create Budget</span>
           <span className="sm:hidden">Create</span>
@@ -135,7 +165,7 @@ export default function Budgets() {
             title="No budgets created"
             description="Create spending limits for your AI agents. Budgets enforce per-agent caps with automatic stop controls when limits are reached."
             actionLabel="Create Budget"
-            onAction={() => setShowModal(true)}
+            onAction={openCreate}
           />
         </Card>
       ) : (
@@ -154,12 +184,20 @@ export default function Budgets() {
                       {budget.agent_name && <span className="text-xs text-gray-400">{budget.agent_name}</span>}
                     </div>
                   </div>
-                  <button
-                    onClick={() => handleDelete(budget.id)}
-                    className="rounded-lg p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => openEdit(budget)}
+                      className="rounded-lg p-1.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 transition-colors"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(budget.id)}
+                      className="rounded-lg p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
                 <div className="mb-2">
                   <div className="flex justify-between text-xs text-gray-500 mb-1.5">
@@ -189,7 +227,7 @@ export default function Budgets() {
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div className="w-full max-w-md bg-white rounded-2xl border border-gray-200 shadow-xl">
               <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-                <h2 className="text-lg font-semibold text-gray-900">Create Budget</h2>
+                <h2 className="text-lg font-semibold text-gray-900">{editingBudget ? 'Edit Budget' : 'Create Budget'}</h2>
                 <button onClick={() => setShowModal(false)} className="rounded-lg p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
                   <X className="h-5 w-5" />
                 </button>
@@ -255,8 +293,8 @@ export default function Budgets() {
                 <Button variant="secondary" className="flex-1" onClick={() => setShowModal(false)}>
                   Cancel
                 </Button>
-                <Button variant="primary" className="flex-1" onClick={handleCreate} disabled={saving || !budgetName.trim() || !budgetAmount}>
-                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Create Budget'}
+                <Button variant="primary" className="flex-1" onClick={handleSave} disabled={saving || !budgetName.trim() || !budgetAmount}>
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : editingBudget ? 'Save Changes' : 'Create Budget'}
                 </Button>
               </div>
             </div>

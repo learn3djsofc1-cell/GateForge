@@ -528,7 +528,9 @@ app.get('/api/dashboard', async (req, res) => {
   }
 });
 
-app.get('/api/network-status', async (_req, res) => {
+app.get('/api/network-status', async (req, res) => {
+  const sessionId = getSessionId(req);
+  if (!sessionId) return res.status(401).json({ error: 'Valid session ID required' });
   const results: Record<string, boolean> = {};
   try {
     const tempoResp = await fetch('https://rpc.tempo.xyz', {

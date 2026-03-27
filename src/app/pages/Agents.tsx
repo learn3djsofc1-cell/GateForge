@@ -5,6 +5,7 @@ import {
   Search,
   X,
   Trash2,
+  Pencil,
   Loader2,
 } from 'lucide-react';
 import Card from '../components/Card';
@@ -12,10 +13,11 @@ import Button from '../components/Button';
 import Input from '../components/Input';
 import Badge from '../components/Badge';
 import EmptyState from '../components/EmptyState';
-import { getAgents, createAgent, deleteAgent, type Agent } from '../../lib/api';
+import { getAgents, createAgent, updateAgent, deleteAgent, type Agent } from '../../lib/api';
 
 export default function Agents() {
   const [showModal, setShowModal] = useState(false);
+  const [editingAgent, setEditingAgent] = useState<Agent | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [agentName, setAgentName] = useState('');
   const [agentDescription, setAgentDescription] = useState('');
@@ -38,19 +40,43 @@ export default function Agents() {
 
   useEffect(() => { loadAgents(); }, [loadAgents]);
 
-  const handleCreate = async () => {
+  const openCreate = () => {
+    setEditingAgent(null);
+    setAgentName('');
+    setAgentDescription('');
+    setAgentChain('tempo');
+    setError('');
+    setShowModal(true);
+  };
+
+  const openEdit = (agent: Agent) => {
+    setEditingAgent(agent);
+    setAgentName(agent.name);
+    setAgentDescription(agent.description || '');
+    setAgentChain(agent.chain);
+    setError('');
+    setShowModal(true);
+  };
+
+  const handleSave = async () => {
     if (!agentName.trim()) { setError('Agent name is required'); return; }
     setSaving(true);
     setError('');
     try {
-      await createAgent({ name: agentName.trim(), description: agentDescription.trim() || undefined, chain: agentChain });
+      if (editingAgent) {
+        await updateAgent(editingAgent.id, {
+          name: agentName.trim(),
+          description: agentDescription.trim() || null,
+          chain: agentChain,
+        } as any);
+      } else {
+        await createAgent({ name: agentName.trim(), description: agentDescription.trim() || undefined, chain: agentChain });
+      }
       setShowModal(false);
-      setAgentName('');
-      setAgentDescription('');
-      setAgentChain('tempo');
+      setEditingAgent(null);
       await loadAgents();
     } catch (err: any) {
-      setError(err.message || 'Failed to create agent');
+      setError(err.message || 'Failed to save agent');
     } finally {
       setSaving(false);
     }
@@ -62,6 +88,15 @@ export default function Agents() {
       await loadAgents();
     } catch (err: any) {
       console.error('Failed to delete agent:', err);
+    }
+  };
+
+  const handleToggleStatus = async (agent: Agent) => {
+    try {
+      await updateAgent(agent.id, { status: agent.status === 'active' ? 'paused' : 'active' } as any);
+      await loadAgents();
+    } catch (err: any) {
+      console.error('Failed to update status:', err);
     }
   };
 
@@ -79,7 +114,7 @@ export default function Agents() {
         <Button
           variant="primary"
           icon={<Plus className="h-4 w-4" />}
-          onClick={() => setShowModal(true)}
+          onClick={openCreate}
         >
           <span className="hidden sm:inline">Add Agent</span>
           <span className="sm:hidden">Add</span>
@@ -125,7 +160,7 @@ export default function Agents() {
                       title={searchQuery ? 'No matching agents' : 'No agents registered'}
                       description={searchQuery ? 'Try a different search term.' : 'Add your first AI agent to start managing spending guardrails and budgets.'}
                       actionLabel={searchQuery ? undefined : 'Add Agent'}
-                      onAction={searchQuery ? undefined : () => setShowModal(true)}
+                      onAction={searchQuery ? undefined : openCreate}
                     />
                   </td>
                 </tr>
@@ -149,19 +184,30 @@ export default function Agents() {
                       <span className="text-sm font-medium text-gray-900">${Number(agent.total_spent).toFixed(2)}</span>
                     </td>
                     <td className="px-4 sm:px-6 py-4">
-                      <Badge
-                        label={agent.status}
-                        variant={agent.status === 'active' ? 'active' : agent.status === 'paused' ? 'warning' : 'inactive'}
-                        dot
-                      />
+                      <button onClick={() => handleToggleStatus(agent)}>
+                        <Badge
+                          label={agent.status}
+                          variant={agent.status === 'active' ? 'active' : agent.status === 'paused' ? 'warning' : 'inactive'}
+                          dot
+                          className="cursor-pointer hover:opacity-80"
+                        />
+                      </button>
                     </td>
                     <td className="px-4 sm:px-6 py-4 text-right">
-                      <button
-                        onClick={() => handleDelete(agent.id)}
-                        className="rounded-lg p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          onClick={() => openEdit(agent)}
+                          className="rounded-lg p-1.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 transition-colors"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(agent.id)}
+                          className="rounded-lg p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -177,7 +223,7 @@ export default function Agents() {
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div className="w-full max-w-md bg-white rounded-2xl border border-gray-200 shadow-xl">
               <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-                <h2 className="text-lg font-semibold text-gray-900">Add Agent</h2>
+                <h2 className="text-lg font-semibold text-gray-900">{editingAgent ? 'Edit Agent' : 'Add Agent'}</h2>
                 <button onClick={() => setShowModal(false)} className="rounded-lg p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
                   <X className="h-5 w-5" />
                 </button>
@@ -221,8 +267,8 @@ export default function Agents() {
                 <Button variant="secondary" className="flex-1" onClick={() => setShowModal(false)}>
                   Cancel
                 </Button>
-                <Button variant="primary" className="flex-1" onClick={handleCreate} disabled={saving || !agentName.trim()}>
-                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Add Agent'}
+                <Button variant="primary" className="flex-1" onClick={handleSave} disabled={saving || !agentName.trim()}>
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : editingAgent ? 'Save Changes' : 'Add Agent'}
                 </Button>
               </div>
             </div>
