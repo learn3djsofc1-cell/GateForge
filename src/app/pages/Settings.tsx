@@ -25,7 +25,7 @@ export default function Settings() {
     getMe().then(u => { setUser(u); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
-  const update = async (field: string, value: any) => {
+  const update = async (field: string, value: string | boolean) => {
     if (!user) return;
     setSaving(true);
     setSaved(false);
@@ -34,7 +34,7 @@ export default function Settings() {
       setUser(prev => prev ? { ...prev, ...updated } : prev);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to update:', err);
     } finally {
       setSaving(false);
@@ -49,7 +49,7 @@ export default function Settings() {
       const u = await getMe();
       setUser(u);
       setConfirmClear(false);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to clear data:', err);
     } finally {
       setClearing(false);

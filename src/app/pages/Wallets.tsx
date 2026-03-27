@@ -38,7 +38,7 @@ export default function Wallets() {
     try {
       const data = await getWallets();
       setWallets(data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to load wallets:', err);
     } finally {
       setLoading(false);
@@ -71,8 +71,8 @@ export default function Wallets() {
       }
       setLabel('');
       setTempoAddress('');
-    } catch (err: any) {
-      setError(err.message || 'Failed to create wallet');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to create wallet');
     } finally {
       setCreating(false);
     }
@@ -92,7 +92,7 @@ export default function Wallets() {
     try {
       await deleteWallet(id);
       await loadWallets();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to delete wallet:', err);
     }
   };

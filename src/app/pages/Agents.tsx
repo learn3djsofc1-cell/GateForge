@@ -31,7 +31,7 @@ export default function Agents() {
     try {
       const data = await getAgents();
       setAgents(data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to load agents:', err);
     } finally {
       setLoading(false);
@@ -76,8 +76,8 @@ export default function Agents() {
       setShowModal(false);
       setEditingAgent(null);
       await loadAgents();
-    } catch (err: any) {
-      setError(err.message || 'Failed to save agent');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to save agent');
     } finally {
       setSaving(false);
     }
@@ -87,7 +87,7 @@ export default function Agents() {
     try {
       await deleteAgent(id);
       await loadAgents();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to delete agent:', err);
     }
   };
@@ -96,7 +96,7 @@ export default function Agents() {
     try {
       await updateAgent(agent.id, { status: agent.status === 'active' ? 'paused' : 'active' });
       await loadAgents();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to update status:', err);
     }
   };

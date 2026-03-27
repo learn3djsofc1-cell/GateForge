@@ -56,7 +56,7 @@ export default function Transactions() {
         ...dateRange,
       });
       setTransactions(data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to load transactions:', err);
     } finally {
       setLoading(false);

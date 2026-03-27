@@ -1,9 +1,37 @@
-import express from 'express';
+import express, { Request, Response } from 'express';
 import cors from 'cors';
 import pg from 'pg';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import crypto from 'crypto';
+
+interface HeliusTx {
+  signature: string;
+  timestamp?: number;
+  type?: string;
+  fee?: number;
+  transactionError?: unknown;
+  nativeTransfers?: Array<{ amount?: number; fromUserAccount?: string; toUserAccount?: string }>;
+}
+
+interface SerpResult {
+  title: string;
+  link: string;
+  snippet: string;
+  favicon?: string;
+  displayed_link?: string;
+}
+
+interface DbUser {
+  id: number;
+  session_id: string;
+  default_chain: string;
+  auto_stop: boolean;
+  fee_sponsorship: boolean;
+  budget_alerts: boolean;
+  tx_notifications: boolean;
+  email_notifications: boolean;
+}
 
 const __filename = typeof __dirname !== 'undefined' ? path.join(__dirname, 'index.cjs') : fileURLToPath(import.meta.url);
 const __dirnameSafe = typeof __dirname !== 'undefined' ? __dirname : path.dirname(__filename);
@@ -16,7 +44,12 @@ const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-const ENCRYPTION_KEY = process.env.SESSION_SECRET || 'gateforge-dev-encryption-key-not-for-production';
+if (!process.env.SESSION_SECRET) {
+  const generated = crypto.randomBytes(32).toString('hex');
+  process.env.SESSION_SECRET = generated;
+  console.warn('[GateForge] WARNING: SESSION_SECRET not set. Generated ephemeral key. Set SESSION_SECRET env var for production use.');
+}
+const ENCRYPTION_KEY: string = process.env.SESSION_SECRET;
 
 function encrypt(text: string): string {
   const key = crypto.scryptSync(ENCRYPTION_KEY, 'gateforge-salt', 32);
@@ -143,7 +176,7 @@ app.get('/api/me', async (req, res) => {
     const user = await getOrCreateUser(sessionId);
     if (!user) return res.status(400).json({ error: 'Invalid session' });
     res.json({ user: { id: user.id, default_chain: user.default_chain, auto_stop: user.auto_stop, fee_sponsorship: user.fee_sponsorship, budget_alerts: user.budget_alerts, tx_notifications: user.tx_notifications, email_notifications: user.email_notifications, created_at: user.created_at } });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error getting user:', err);
     res.status(500).json({ error: 'Failed to get user' });
   }
@@ -157,7 +190,7 @@ app.patch('/api/settings', async (req, res) => {
     if (!user) return res.status(400).json({ error: 'Invalid session' });
     const { default_chain, auto_stop, fee_sponsorship, budget_alerts, tx_notifications, email_notifications } = req.body;
     const updates: string[] = [];
-    const values: any[] = [];
+    const values: (string | number | boolean | null)[] = [];
     let idx = 1;
     if (default_chain !== undefined) { updates.push(`default_chain = $${idx++}`); values.push(default_chain); }
     if (auto_stop !== undefined) { updates.push(`auto_stop = $${idx++}`); values.push(auto_stop); }
@@ -173,7 +206,7 @@ app.patch('/api/settings', async (req, res) => {
     );
     const u = result.rows[0];
     res.json({ user: { id: u.id, default_chain: u.default_chain, auto_stop: u.auto_stop, fee_sponsorship: u.fee_sponsorship, budget_alerts: u.budget_alerts, tx_notifications: u.tx_notifications, email_notifications: u.email_notifications } });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error updating settings:', err);
     res.status(500).json({ error: 'Failed to update settings' });
   }
@@ -213,7 +246,7 @@ app.post('/api/wallets', async (req, res) => {
       );
       res.json({ wallet: result.rows[0] });
     }
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error creating wallet:', err);
     res.status(500).json({ error: 'Failed to create wallet' });
   }
@@ -230,7 +263,7 @@ app.get('/api/wallets', async (req, res) => {
       [user.id]
     );
     res.json({ wallets: result.rows });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error fetching wallets:', err);
     res.status(500).json({ error: 'Failed to fetch wallets' });
   }
@@ -244,7 +277,7 @@ app.delete('/api/wallets/:id', async (req, res) => {
     if (!user) return res.status(400).json({ error: 'Invalid session' });
     await pool.query('DELETE FROM wallets WHERE id = $1 AND user_id = $2', [req.params.id, user.id]);
     res.json({ success: true });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error deleting wallet:', err);
     res.status(500).json({ error: 'Failed to delete wallet' });
   }
@@ -263,7 +296,7 @@ app.post('/api/agents', async (req, res) => {
       [user.id, name.trim(), description || null, chain || 'tempo', wallet_address || null]
     );
     res.json({ agent: result.rows[0] });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error creating agent:', err);
     res.status(500).json({ error: 'Failed to create agent' });
   }
@@ -286,7 +319,7 @@ app.get('/api/agents', async (req, res) => {
       ORDER BY a.created_at DESC
     `, [user.id]);
     res.json({ agents: result.rows });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error fetching agents:', err);
     res.status(500).json({ error: 'Failed to fetch agents' });
   }
@@ -300,7 +333,7 @@ app.patch('/api/agents/:id', async (req, res) => {
     if (!user) return res.status(400).json({ error: 'Invalid session' });
     const { name, description, chain, wallet_address, status } = req.body;
     const updates: string[] = [];
-    const values: any[] = [];
+    const values: (string | number | boolean | null)[] = [];
     let idx = 1;
     if (name !== undefined) { updates.push(`name = $${idx++}`); values.push(name); }
     if (description !== undefined) { updates.push(`description = $${idx++}`); values.push(description); }
@@ -315,7 +348,7 @@ app.patch('/api/agents/:id', async (req, res) => {
     );
     if (result.rows.length === 0) return res.status(404).json({ error: 'Agent not found' });
     res.json({ agent: result.rows[0] });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error updating agent:', err);
     res.status(500).json({ error: 'Failed to update agent' });
   }
@@ -329,7 +362,7 @@ app.delete('/api/agents/:id', async (req, res) => {
     if (!user) return res.status(400).json({ error: 'Invalid session' });
     await pool.query('DELETE FROM agents WHERE id = $1 AND user_id = $2', [req.params.id, user.id]);
     res.json({ success: true });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error deleting agent:', err);
     res.status(500).json({ error: 'Failed to delete agent' });
   }
@@ -353,7 +386,7 @@ app.post('/api/budgets', async (req, res) => {
       [user.id, agent_id || null, name.trim(), parseFloat(amount), chain || 'tempo', auto_stop !== false]
     );
     res.json({ budget: result.rows[0] });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error creating budget:', err);
     res.status(500).json({ error: 'Failed to create budget' });
   }
@@ -375,7 +408,7 @@ app.get('/api/budgets', async (req, res) => {
       ORDER BY b.created_at DESC
     `, [user.id]);
     res.json({ budgets: result.rows });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error fetching budgets:', err);
     res.status(500).json({ error: 'Failed to fetch budgets' });
   }
@@ -389,7 +422,7 @@ app.patch('/api/budgets/:id', async (req, res) => {
     if (!user) return res.status(400).json({ error: 'Invalid session' });
     const { name, amount, chain, agent_id, auto_stop } = req.body;
     const updates: string[] = [];
-    const values: any[] = [];
+    const values: (string | number | boolean | null)[] = [];
     let idx = 1;
     if (name !== undefined) { updates.push(`name = $${idx++}`); values.push(name); }
     if (amount !== undefined) { updates.push(`amount = $${idx++}`); values.push(parseFloat(amount)); }
@@ -410,7 +443,7 @@ app.patch('/api/budgets/:id', async (req, res) => {
     );
     if (result.rows.length === 0) return res.status(404).json({ error: 'Budget not found' });
     res.json({ budget: result.rows[0] });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error updating budget:', err);
     res.status(500).json({ error: 'Failed to update budget' });
   }
@@ -424,7 +457,7 @@ app.delete('/api/budgets/:id', async (req, res) => {
     if (!user) return res.status(400).json({ error: 'Invalid session' });
     await pool.query('DELETE FROM budgets WHERE id = $1 AND user_id = $2', [req.params.id, user.id]);
     res.json({ success: true });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error deleting budget:', err);
     res.status(500).json({ error: 'Failed to delete budget' });
   }
@@ -443,7 +476,7 @@ app.get('/api/transactions', async (req, res) => {
       LEFT JOIN agents a ON a.id = t.agent_id AND a.user_id = $1
       WHERE t.user_id = $1
     `;
-    const values: any[] = [user.id];
+    const values: (string | number | boolean | null)[] = [user.id];
     let idx = 2;
     if (chain && chain !== 'all') { query += ` AND t.chain = $${idx++}`; values.push(chain); }
     if (status && status !== 'all') { query += ` AND t.status = $${idx++}`; values.push(status); }
@@ -462,7 +495,7 @@ app.get('/api/transactions', async (req, res) => {
 
     const result = await pool.query(query, values);
     res.json({ transactions: result.rows });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error fetching transactions:', err);
     res.status(500).json({ error: 'Failed to fetch transactions' });
   }
@@ -486,7 +519,7 @@ app.post('/api/transactions', async (req, res) => {
       [user.id, agent_id || null, chain, parseFloat(amount), tx_hash || null, status || 'completed', memo || null, from_address || null, to_address || null]
     );
     res.json({ transaction: result.rows[0] });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error creating transaction:', err);
     res.status(500).json({ error: 'Failed to create transaction' });
   }
@@ -522,7 +555,7 @@ app.get('/api/dashboard', async (req, res) => {
       },
       recent_transactions: recentTxResult.rows,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error fetching dashboard:', err);
     res.status(500).json({ error: 'Failed to fetch dashboard data' });
   }
@@ -573,7 +606,7 @@ app.get('/api/solana/balance/:address', async (req, res) => {
     const data = await resp.json();
     const lamports = data.result?.value || 0;
     res.json({ balance: lamports / 1e9, lamports });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error fetching Solana balance:', err);
     res.status(500).json({ error: 'Failed to fetch balance' });
   }
@@ -591,7 +624,7 @@ app.get('/api/solana/transactions/:address', async (req, res) => {
     });
     if (!resp.ok) throw new Error(`Helius API returned ${resp.status}`);
     const data = await resp.json();
-    const transactions = data.map((tx: any) => ({
+    const transactions = (data as HeliusTx[]).map((tx) => ({
       signature: tx.signature,
       timestamp: tx.timestamp ? new Date(tx.timestamp * 1000).toISOString() : null,
       type: tx.type || 'UNKNOWN',
@@ -602,7 +635,7 @@ app.get('/api/solana/transactions/:address', async (req, res) => {
       status: tx.transactionError ? 'failed' : 'completed',
     }));
     res.json({ transactions });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error fetching Solana transactions:', err);
     res.status(500).json({ error: 'Failed to fetch transactions' });
   }
@@ -624,7 +657,7 @@ app.get('/api/tempo/balance/:address', async (req, res) => {
     const data = await resp.json();
     const balanceHex = data.result || '0x0';
     res.json({ balance: balanceHex, chain: 'tempo' });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error fetching Tempo balance:', err);
     res.status(500).json({ error: 'Failed to fetch Tempo balance' });
   }
@@ -643,7 +676,7 @@ app.delete('/api/user/data', async (req, res) => {
     await pool.query('UPDATE users SET default_chain = $1, auto_stop = $2, fee_sponsorship = $3, budget_alerts = $4, tx_notifications = $5, email_notifications = $6 WHERE id = $7',
       ['tempo', true, true, true, true, false, user.id]);
     res.json({ success: true });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error clearing data:', err);
     res.status(500).json({ error: 'Failed to clear data' });
   }
@@ -663,11 +696,11 @@ app.get('/api/search', async (req, res) => {
     const response = await fetch(`https://serpapi.com/search.json?${params}`);
     if (!response.ok) throw new Error(`Search API returned ${response.status}`);
     const data = await response.json();
-    const results = (data.organic_results || []).map((r: any) => ({
+    const results = ((data.organic_results || []) as SerpResult[]).map((r) => ({
       title: r.title, link: r.link, snippet: r.snippet, favicon: r.favicon, displayed_link: r.displayed_link,
     }));
     res.json({ results });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Search error:', err);
     res.status(500).json({ error: 'Search failed' });
   }

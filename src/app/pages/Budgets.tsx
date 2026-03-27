@@ -35,7 +35,7 @@ export default function Budgets() {
       const [b, a] = await Promise.all([getBudgets(), getAgents()]);
       setBudgets(b);
       setAgents(a);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to load data:', err);
     } finally {
       setLoading(false);
@@ -98,8 +98,8 @@ export default function Budgets() {
       setShowModal(false);
       setEditingBudget(null);
       await loadData();
-    } catch (err: any) {
-      setError(err.message || 'Failed to save budget');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to save budget');
     } finally {
       setSaving(false);
     }
@@ -109,7 +109,7 @@ export default function Budgets() {
     try {
       await deleteBudget(id);
       await loadData();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to delete budget:', err);
     }
   };
