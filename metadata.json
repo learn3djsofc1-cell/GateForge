@@ -1,0 +1,5 @@
+{
+  "name": "GateForge - Spending Guardrails for AI Agents",
+  "description": "Payment control layer for autonomous AI agents. Per-agent budgets, auto-stop, audit trails, and fee sponsorship across Tempo and Solana.",
+  "requestFramePermissions": []
+}
