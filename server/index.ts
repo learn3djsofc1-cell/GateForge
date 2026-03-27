@@ -249,6 +249,13 @@ app.post('/api/wallets', async (req, res) => {
       if (!/^0x[0-9a-fA-F]{40}$/.test(address)) {
         return res.status(400).json({ error: 'Invalid Tempo address. Must be a valid EVM address (0x + 40 hex chars).' });
       }
+      const existing = await pool.query(
+        'SELECT id, chain, address, label, created_at FROM wallets WHERE user_id = $1 AND chain = $2 AND LOWER(address) = LOWER($3)',
+        [user.id, chain, address]
+      );
+      if (existing.rows.length > 0) {
+        return res.json({ wallet: existing.rows[0] });
+      }
       const result = await pool.query(
         'INSERT INTO wallets (user_id, chain, address, label) VALUES ($1, $2, $3, $4) RETURNING id, chain, address, label, created_at',
         [user.id, chain, address, label || 'Tempo Wallet']
