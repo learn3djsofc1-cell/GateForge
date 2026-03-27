@@ -38,6 +38,15 @@ function decrypt(encrypted: string): string {
 }
 
 async function initDb() {
+  const oldWallets = await pool.query(`
+    SELECT column_name FROM information_schema.columns
+    WHERE table_name = 'wallets' AND column_name = 'public_key'
+  `);
+  if (oldWallets.rows.length > 0) {
+    await pool.query('DROP TABLE IF EXISTS wallets CASCADE');
+  }
+  await pool.query('DROP TABLE IF EXISTS stealth_sessions CASCADE');
+
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
