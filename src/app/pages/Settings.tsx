@@ -109,10 +109,7 @@ export default function Settings() {
                         : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50'
                     }`}
                   >
-                    <span className="flex items-center justify-center gap-2">
-                      <ChainLogo chain={chain} size={16} />
-                      {chain === 'tempo' ? 'Tempo' : 'Solana'}
-                    </span>
+                    <ChainLogo chain={chain} size={28} />
                   </button>
                 ))}
               </div>

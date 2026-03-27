@@ -148,18 +148,18 @@ export default function Wallets() {
             <p className="text-xl font-semibold text-gray-900">{wallets.length}</p>
           </Card>
           <Card>
-            <p className="text-[10px] text-gray-500 uppercase tracking-wider mb-1">Solana</p>
-            <div className="flex items-center gap-2">
-              <p className="text-xl font-semibold text-gray-900">{solanaCount}</p>
-              {solanaCount > 0 && <Badge label="SOL" variant="verified" />}
+            <div className="flex items-center gap-1.5 mb-1">
+              <ChainLogo chain="solana" size={14} />
+              <p className="text-[10px] text-gray-500 uppercase tracking-wider">Solana</p>
             </div>
+            <p className="text-xl font-semibold text-gray-900">{solanaCount}</p>
           </Card>
           <Card className="col-span-2 sm:col-span-1">
-            <p className="text-[10px] text-gray-500 uppercase tracking-wider mb-1">Tempo</p>
-            <div className="flex items-center gap-2">
-              <p className="text-xl font-semibold text-gray-900">{tempoCount}</p>
-              {tempoCount > 0 && <Badge label="EVM" variant="active" />}
+            <div className="flex items-center gap-1.5 mb-1">
+              <ChainLogo chain="tempo" size={14} />
+              <p className="text-[10px] text-gray-500 uppercase tracking-wider">Tempo</p>
             </div>
+            <p className="text-xl font-semibold text-gray-900">{tempoCount}</p>
           </Card>
         </div>
       )}
@@ -196,10 +196,6 @@ export default function Wallets() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-semibold text-gray-900 truncate">{w.label}</span>
-                      <Badge
-                        label={w.chain === 'solana' ? 'Solana' : 'Tempo'}
-                        variant={w.chain === 'solana' ? 'verified' : 'active'}
-                      />
                     </div>
                     <div className="flex items-center gap-1.5 mt-1.5">
                       <span className="text-xs font-mono text-gray-500 sm:hidden">{truncateAddress(w.address, 8, 6)}</span>

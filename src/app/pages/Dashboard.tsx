@@ -149,10 +149,7 @@ export default function Dashboard() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="flex items-center gap-1.5">
-                      <ChainLogo chain={tx.chain} size={16} />
-                      <Badge label={tx.chain} variant={tx.chain === 'tempo' ? 'active' : 'verified'} />
-                    </span>
+                    <ChainLogo chain={tx.chain} size={20} />
                     <span className="text-sm font-semibold text-gray-900">${Number(tx.amount).toFixed(2)}</span>
                     <Badge
                       label={tx.status}
@@ -182,15 +179,13 @@ export default function Dashboard() {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <ChainLogo chain="tempo" size={18} />
-                <span className="text-sm text-gray-600">Tempo Network</span>
+                <ChainLogo chain="tempo" size={22} variant="tempo-t" />
               </div>
               <Badge label={network?.tempo !== false ? 'Connected' : 'Down'} variant={network?.tempo !== false ? 'active' : 'error'} />
             </div>
             <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-200 px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <ChainLogo chain="solana" size={18} />
-                <span className="text-sm text-gray-600">Solana Network</span>
+                <ChainLogo chain="solana" size={22} />
               </div>
               <Badge label={network?.solana !== false ? 'Connected' : 'Down'} variant={network?.solana !== false ? 'active' : 'error'} />
             </div>

@@ -176,10 +176,7 @@ export default function Agents() {
                       </div>
                     </td>
                     <td className="px-4 sm:px-6 py-4">
-                      <span className="flex items-center gap-1.5">
-                        <ChainLogo chain={agent.chain} size={16} />
-                        <Badge label={agent.chain === 'tempo' ? 'Tempo' : 'Solana'} variant={agent.chain === 'tempo' ? 'active' : 'verified'} />
-                      </span>
+                      <ChainLogo chain={agent.chain} size={22} />
                     </td>
                     <td className="hidden sm:table-cell px-6 py-4">
                       <span className="text-sm text-gray-600">{agent.budget_name || 'None'}</span>
@@ -256,10 +253,7 @@ export default function Agents() {
                             : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50'
                         }`}
                       >
-                        <span className="flex items-center justify-center gap-2">
-                          <ChainLogo chain={chain} size={16} />
-                          {chain === 'tempo' ? 'Tempo' : 'Solana'}
-                        </span>
+                        <ChainLogo chain={chain} size={24} />
                       </button>
                     ))}
                   </div>

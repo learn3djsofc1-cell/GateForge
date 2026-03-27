@@ -182,8 +182,7 @@ export default function Transactions() {
                     }`}
                   >
                     <span className="flex items-center gap-1.5">
-                      {c !== 'all' && <ChainLogo chain={c} size={14} />}
-                      {c === 'all' ? 'All Chains' : c === 'tempo' ? 'Tempo' : 'Solana'}
+                      {c === 'all' ? 'All' : <ChainLogo chain={c} size={18} />}
                     </span>
                   </button>
                 ))}
@@ -303,10 +302,7 @@ export default function Transactions() {
                       <span className="text-sm font-semibold text-gray-900">${Number(tx.amount).toFixed(2)}</span>
                     </td>
                     <td className="hidden md:table-cell px-6 py-4">
-                      <span className="flex items-center gap-1.5">
-                        <ChainLogo chain={tx.chain} size={16} />
-                        <Badge label={tx.chain === 'tempo' ? 'Tempo' : 'Solana'} variant={tx.chain === 'tempo' ? 'active' : 'verified'} />
-                      </span>
+                      <ChainLogo chain={tx.chain} size={22} />
                     </td>
                     <td className="hidden lg:table-cell px-6 py-4">
                       {tx.tx_hash ? (
