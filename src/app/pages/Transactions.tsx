@@ -175,6 +175,7 @@ export default function Transactions() {
                   <button
                     key={c}
                     onClick={() => setChainFilter(c)}
+                    aria-label={c === 'all' ? 'All chains' : c === 'tempo' ? 'Tempo' : 'Solana'}
                     className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors capitalize ${
                       chainFilter === c
                         ? 'border-[#FF5550]/30 bg-[#FF5550]/5 text-[#FF5550]'

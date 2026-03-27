@@ -103,6 +103,7 @@ export default function Settings() {
                   <button
                     key={chain}
                     onClick={() => update('default_chain', chain)}
+                    aria-label={chain === 'tempo' ? 'Tempo' : 'Solana'}
                     className={`flex-1 rounded-xl border px-4 py-3 text-sm font-medium transition-colors ${
                       user?.default_chain === chain
                         ? 'border-[#FF5550]/30 bg-[#FF5550]/5 text-[#FF5550]'

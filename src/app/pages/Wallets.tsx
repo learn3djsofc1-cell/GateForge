@@ -148,17 +148,11 @@ export default function Wallets() {
             <p className="text-xl font-semibold text-gray-900">{wallets.length}</p>
           </Card>
           <Card>
-            <div className="flex items-center gap-1.5 mb-1">
-              <ChainLogo chain="solana" size={14} />
-              <p className="text-[10px] text-gray-500 uppercase tracking-wider">Solana</p>
-            </div>
+            <ChainLogo chain="solana" size={18} className="mb-1" />
             <p className="text-xl font-semibold text-gray-900">{solanaCount}</p>
           </Card>
           <Card className="col-span-2 sm:col-span-1">
-            <div className="flex items-center gap-1.5 mb-1">
-              <ChainLogo chain="tempo" size={14} />
-              <p className="text-[10px] text-gray-500 uppercase tracking-wider">Tempo</p>
-            </div>
+            <ChainLogo chain="tempo" size={18} className="mb-1" />
             <p className="text-xl font-semibold text-gray-900">{tempoCount}</p>
           </Card>
         </div>

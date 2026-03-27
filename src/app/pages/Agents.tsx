@@ -247,6 +247,7 @@ export default function Agents() {
                       <button
                         key={chain}
                         onClick={() => setAgentChain(chain)}
+                        aria-label={chain === 'tempo' ? 'Tempo' : 'Solana'}
                         className={`flex-1 rounded-xl border px-4 py-3 text-sm font-medium transition-colors ${
                           agentChain === chain
                             ? 'border-[#FF5550]/30 bg-[#FF5550]/5 text-[#FF5550]'
